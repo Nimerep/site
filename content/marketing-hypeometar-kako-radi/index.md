@@ -4,7 +4,7 @@ description: Kako Marketing Hypeometar uspoređuje pažnju publike i istraživa�
 type: blog-post
 nav: false
 date: 2026-07-15
-updated: 2026-07-18
+updated: 2026-12-13
 author: Goran Peremin
 tags: marketing analytics, growth marketing, AI, research, data visualization, experimentation
 sourceURL: https://www.peremin.com/marketing-hypeometar-kako-radi/
@@ -35,6 +35,8 @@ Hypeometar koristi dva javno dostupna izvora: Wikimedia Analytics i Crossref.
 Za mjerenje interesa koristim dnevne preglede relevantnog članka na engleskoj Wikipediji tijekom posljednjih 90 dana.
 
 Za generativni AI promatram članak *Generative artificial intelligence*. Za predictive analytics koristim *Predictive analytics*. Kada tema nema vlastiti stabilan članak, koristim najbliži mjerljivi proxy i to ne skrivam. Za Optimization for AI Shoppers proxy je *Agentic commerce*, za Video-First Shoppable Feeds *TikTok Shop*, a za Hyper-Personalized Zero-Party Data *Customer data platform*.
+
+Za temu **Brand vs performance u e-commerceu** koristim članak *Brand management* kao proxy pažnje. To nije izravno mjerenje pretraga ili razgovora o usporedbi tih dvaju pristupa. Crossrefov naslovni upit traži publikacije povezane s brand marketingom, performance marketingom i e-commerceom; broj rezultata ne govori koji pristup donosi veći inkrementalni profit.
 
 Wikipedia pregled ne znači kupnju, promjenu strategije ili odobren budžet. Ali može biti koristan signal pažnje. Kada tema izađe iz uskog stručnog kruga, ljudi počinju tražiti objašnjenja, a dio tog interesa završava na Wikipediji.
 
@@ -112,7 +114,7 @@ Hypeometar zato nije alat za konačnu odluku. To je alat za postavljanje boljeg 
 
 Rezultat od 85 ne znači da će tehnologija povećati prodaju za 85%. Ne znači ni da je 85% pronađenih publikacija kvalitetno.
 
-Hypeometar ne analizira metodološku kvalitetu svakog rada, reprezentativnost uzorka, citiranost, reproduktivnost, tržišnu potražnju ni poslovni rezultat implementacije.
+Hypeometar ne analizira metodološku kvalitetu svakog rada, reprezentativnost uzorka, citiranost, reproduktivnost, tržišnu potražnju ni poslovni rezultat implementacije. Za usporedbu brand i performance marketinga ne može zamijeniti kohortnu maržnu analizu, test inkrementalnosti ili kontrolirano tržišno testiranje.
 
 Crossrefov zapis je metapodatak o publikaciji. Broj zapisa mjeri aktivnost, ne istinu. Wikipedia pregled mjeri pažnju, ne slaganje, kupovnu namjeru ni budžet.
 

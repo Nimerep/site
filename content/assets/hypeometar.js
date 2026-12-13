@@ -8,6 +8,7 @@
     'synthetic-data': { label: 'Sintetički podaci', wiki: 'Synthetic_data', query: 'synthetic data', article: '/sinteticki-podaci-u-istrazivanjima-genijalnost-ili-samo-lijenost/', articleTitle: 'Sintetički podaci: genijalnost ili lijenost?', articleCopy: 'Gdje sintetički podaci pomažu, a gdje samo elegantno skrivaju loš uzorak.' },
     personalization: { label: 'Personalizacija', wiki: 'Personalization', query: 'personalization marketing', article: '/sto-ce-kupac-sljedece-kupiti-recommendations-i-cltv/', articleTitle: 'Što će kupac sljedeće kupiti?', articleCopy: 'Recommendations, CLTV i razlika između korisne personalizacije i skupog pogađanja.' },
     'customer-lifetime-value': { label: 'Customer lifetime value', wiki: 'Customer_lifetime_value', query: 'customer lifetime value', article: '/sto-ce-kupac-sljedece-kupiti-recommendations-i-cltv/', articleTitle: 'Recommendations i CLTV', articleCopy: 'Kako povezati sljedeću kupnju s dugoročnom vrijednošću kupca.' },
+    'brand-performance-ecommerce': { label: 'Brand vs performance u e-commerceu', wiki: 'Brand_management', query: 'brand marketing performance marketing ecommerce', proxy: 'Pažnju mjerim preko pregleda Wikipedijina članka „Brand management” — to je grubi proxy, ne izravno mjerenje interesa za usporedbu brand i performance marketinga u e-commerceu. Crossref broji tematski povezane naslove publikacija; ne uspoređuje profitabilnost dvaju pristupa.', article: '/brand-kampanje-istina-mitovi-i-mjerenje-ucinka/', articleTitle: 'Brand kampanje: istina, mitovi i mjerenje učinka', articleCopy: 'Za odluku o budžetu odvoji atribuiranu prodaju od inkrementalnog učinka i provjeri što dodatno ulaganje stvarno donosi.' },
     geo: { label: 'Generative Engine Optimization (GEO)', wiki: 'Generative_engine_optimization', query: 'generative engine optimization', article: '/marketing-hypeometar-kako-radi/', articleTitle: 'Kako radi Marketing Hypeometar', articleCopy: 'Zašto popularnost teme nije isto što i dokaz da će nešto poslovno funkcionirati.' },
     'autonomous-agents': { label: 'AI autonomous agents', wiki: 'AI_agent', query: 'AI autonomous agents', article: '/marketing-hypeometar-kako-radi/', articleTitle: 'Kako radi Marketing Hypeometar', articleCopy: 'Kako usporediti glasnoću novog trenda s istraživačkom aktivnosti iza njega.' },
     'ai-shoppers': { label: 'Optimization for AI Shoppers', wiki: 'Agentic_commerce', query: 'AI shopping agents', article: '/marketing-hypeometar-kako-radi/', articleTitle: 'Kako radi Marketing Hypeometar', articleCopy: 'Agentic commerce koristim kao mjerljivi proxy za optimizaciju prema AI kupovnim agentima.' },
@@ -88,6 +89,8 @@
     $('attention-detail').textContent = signed(result.attentionChange) + ' prosječnih dnevnih pregleda u odnosu na prethodna četiri tjedna.';
     $('evidence-score').textContent = result.evidence;
     $('evidence-detail').textContent = currentWorks.toLocaleString('hr-HR') + ' Crossref zapisa u zadnjih 12 mjeseci, ' + signed(result.evidenceChange) + ' godišnje.';
+    $('topic-proxy').textContent = topic.proxy || '';
+    $('topic-proxy').hidden = !topic.proxy;
     $('related-title').textContent = topic.articleTitle;
     $('related-copy').textContent = topic.articleCopy;
     $('related-link').href = topic.article;
