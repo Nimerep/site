@@ -51,7 +51,7 @@ Kad nekoliko tjedana ili mjeseci možete ponoviti prodaju, nemojte se zaustaviti
 
 Potom povećavajte ulaganje u manjim koracima i pratite marginalni rezultat. Ako se proračun udvostruči, ali broj novih kupaca jedva pomakne, prosjek računa skriva zasićenje. Ako rastu narudžbe, ali ne i marža nakon marketinga, rast je kupljen preskupo.
 
-Ovdje brand i performance treba kombinirati. Performance hvata postojeću namjeru; kreativni rad i šira distribucija pomažu da vas ljudi uopće uzmu u obzir kasnije. To ne znači da svako ulaganje u „brand” zaslužuje izuzeće od mjerenja. Znači da nećete svaki oglas odbaciti zato što ne završava klikom i narudžbom u istom danu.
+Ovdje brand i performance treba kombinirati. Performance hvata postojeću namjeru. Kreativni rad i šira distribucija pomažu da vas ljudi uopće uzmu u obzir kasnije. To ne znači da svako ulaganje u „brand” zaslužuje izuzeće od mjerenja. Znači da nećete svaki oglas odbaciti zato što ne završava klikom i narudžbom u istom danu.
 
 ### 3. Kad skaliranje poskupi: nemojte automatski kriviti algoritam
 
@@ -59,7 +59,7 @@ Skuplji CAC može značiti konkurentniju aukciju. Može značiti i da ste iscrpi
 
 Na Redditu se ista dilema vraća u drukčijim oblicima: trgovci opisuju zastoj nakon rasta na jednom kanalu i pitaju trebaju li dodati nove kreative, kanal, CRO, sadržaj ili proširiti proizvodnu liniju. To je korisno kao popis mogućih kvarova, ali nije dokaz da je određeni kanal uzrok ili lijek. Jedna rasprava u [r/ecommerceu o DTC trgovini koja je zapela oko 20–30 tisuća dolara mjesečno](https://www.reddit.com/r/ecommerce/comments/1rf1f2s/hit_a_dtc_plateau_at_25kmonth_and_cant_break/) upravo pokazuje koliko se različite dijagnoze natječu za isti simptom.
 
-Provjerite stvari redom: je li pad samo u jednom placementu ili publici; jesu li kupci novi; mijenjaju li se konverzija, povrati i prosječna košarica; raste li pretraga brenda; stižu li narudžbe preko drugih kanala; i što se događa kad se dodatna potrošnja testira izvan platformskog modela. Oglasni račun nije cijeli posao.
+Provjerite je li pad ograničen na jedan placement ili publiku, imate li manje novih kupaca, mijenjaju li se konverzija, povrati i prosječna košarica, raste li brendirana pretraga te stižu li narudžbe kroz druge kanale. Zatim usporedite što pokazuje test izvan platformskog modela. Oglasni račun nije cijeli posao.
 
 ### 4. Kad je osnovni kanal zreo: širite bazen kupaca, ne samo frekvenciju
 
