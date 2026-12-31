@@ -1,0 +1,110 @@
+name: macOS build and SEO audit only
+
+on:
+  push:
+    branches:
+      - codex/macos-seo-audit-20261231
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install TileDown
+        run: |
+          archive="$RUNNER_TEMP/tiledown.tar.gz"
+          curl -fsSL https://codeberg.org/api/packages/TileDownHQ/generic/tiledown/0.6.4/tiledown-0.6.4-macos-arm64.tar.gz -o "$archive"
+          echo "76808188bc17fe67969cb05966f10ea93b2ebac846a1250e5174c762cd2a7fd2  $archive" | shasum -a 256 -c -
+          mkdir -p "$HOME/.local/bin" "$HOME/.local/libexec/tiledown"
+          tar -xzf "$archive" -C "$HOME/.local/libexec/tiledown"
+          printf '#!/bin/sh\nexec "$HOME/.local/libexec/tiledown/tiledown" "$@"\n' > "$HOME/.local/bin/tiledown"
+          chmod +x "$HOME/.local/bin/tiledown"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Check TileDown content
+        run: tiledown doctor --publish content/
+
+      - name: Check webshop selector
+        run: |
+          node --check content/assets/webshop-selector.js
+          node docs/test_webshop_selector.cjs
+          python3 -B docs/test_webshop_integration.py
+
+      - name: Check EU launch planner
+        run: |
+          node --check content/assets/eu-launch-planner.js
+          node docs/test_eu_launch.cjs
+          python3 -B docs/test_eu_integration.py
+
+      - name: Build site
+        run: tiledown build-site content/ templates/peremin.html dist/
+
+      - name: Apply and verify SEO output
+        run: |
+          ! grep -q 'site.latestPosts' templates/peremin.html
+          test -s docs/article-links.json
+          python3 -B docs/test_background_articles.py
+          python3 -B docs/test_article_links.py
+          python3 docs/postprocess_seo.py content/ dist/
+
+      - name: Inspect deploy output
+        run: |
+          test -f dist/eu-ecommerce-launch-planner/index.html
+          test -f dist/assets/eu-launch-planner.js
+          test -f dist/assets/eu-launch-planner.css
+          grep -q 'id="eu-launch-planner"' dist/eu-ecommerce-launch-planner/index.html
+          grep -q 'lang="en"' dist/eu-ecommerce-launch-planner/index.html
+          ! grep -q '\[\[EU_LAUNCH_PLANNER\]\]' dist/eu-ecommerce-launch-planner/index.html
+          grep -q '/eu-ecommerce-launch-planner/' dist/index.html
+          test -f dist/CNAME
+          test -f dist/.nojekyll
+          test -f dist/robots.txt
+          test -f dist/llms.txt
+          test -f dist/humans.txt
+          test -f dist/goran-peremin.person.schema.json
+          test -d dist/assets
+          test -f dist/lab/hypeometar/index.html
+          test -f dist/kako-pokrenuti-web-shop-u-hrvatskoj/index.html
+          test -f dist/assets/webshop-selector.js
+          test -f dist/assets/webshop-selector.css
+          test -f dist/assets/portfolio-home.js
+          test -f dist/assets/footer-ai.js
+          test -f dist/assets/credentials.js
+          grep -q 'id="certifications"' dist/about-me/index.html
+          grep -q 'hasCredential' dist/about-me/index.html
+          grep -q 'data-peremin-schema="profile"' dist/about-me/index.html
+          for page in dist/index.html dist/about-me/index.html dist/eu-ecommerce-launch-planner/index.html dist/lab/hypeometar/index.html; do
+            grep -q 'id="footer-ai-title"' "$page"
+            grep -q 'href="/llms.txt"' "$page"
+            grep -q 'href="/sitemap.xml"' "$page"
+            ! grep -q '__PEREMIN_COPYRIGHT_YEAR__' "$page"
+          done
+          grep -q 'id="webshop-selector"' dist/kako-pokrenuti-web-shop-u-hrvatskoj/index.html
+          grep -q 'id="platforme"' dist/kako-pokrenuti-web-shop-u-hrvatskoj/index.html
+          grep -q '/kako-pokrenuti-web-shop-u-hrvatskoj/' dist/index.html
+          test -f dist/page/2/index.html
+          test -f dist/brand-kampanje-istina-mitovi-i-zasto-vecina-marketinskog-svijeta-jos-uvijek-ne-kuzi-igru-copy/index.html
+          test -f dist/authors/goran-peremin/page/2/index.html
+          test ! -d dist/tags
+          test -d dist/media
+
+      - name: Audit final dist
+        run: python3 -B docs/audit_ci_dist.py dist audit.json
+
+      - name: Upload final dist and SEO audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-dist-and-seo-audit
+          path: |
+            dist/
+            audit.json
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,0 +1,22 @@
+<section class="footer-ai" aria-labelledby="footer-ai-title">
+  <div>
+    <h2 id="footer-ai-title" lang="en">Ask AI about me</h2>
+    <p>Otvori upit o mom iskustvu, radovima i projektima.</p>
+  </div>
+  <div class="footer-ai-options">
+    <nav aria-label="AI asistenti">
+      <a href="https://chatgpt.com/?q=__PROFILE_QUERY__" target="_blank" rel="noopener noreferrer"><span class="ai-icon ai-chat" aria-hidden="true">◎</span>ChatGPT</a>
+      <a href="https://claude.ai/new?q=__PROFILE_QUERY__" target="_blank" rel="noopener noreferrer"><span class="ai-icon ai-claude" aria-hidden="true">✺</span>Claude</a>
+      <a href="https://www.perplexity.ai/search?q=__PROFILE_QUERY__" target="_blank" rel="noopener noreferrer"><span class="ai-icon ai-perplexity" aria-hidden="true">◈</span>Perplexity</a>
+      <a href="#ai-profile-prompt" data-ai-gemini><span class="ai-icon ai-gemini" aria-hidden="true">✦</span>Gemini</a>
+    </nav>
+    <details class="ai-prompt-details" id="ai-profile-prompt">
+      <summary>Prikaži ili kopiraj upit</summary>
+      <p class="ai-prompt-instructions">Za Gemini kopiraj upit i zalijepi ga u razgovor.</p>
+      <p data-ai-prompt>__PROFILE_PROMPT__</p>
+      <button type="button" data-ai-copy hidden>Kopiraj upit</button>
+      <a href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer">Otvori Gemini ↗</a>
+      <p data-ai-status role="status"></p>
+    </details>
+  </div>
+</section>

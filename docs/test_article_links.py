@@ -11,7 +11,9 @@ with TemporaryDirectory() as folder:
         if d.get('type') not in {'blog-post','page'}: continue
         p=dist/src.parent.name/'index.html';p.parent.mkdir(parents=True,exist_ok=True)
         body_links=''.join(f'<p><a href="{url}">Editorial link</a></p>' for url in re.findall(r'\]\((/[^)]+)\)',src.read_text(encoding='utf-8')))
-        p.write_text('<html><head></head><body><main><article class="article-shell"><header class="article-header"><h1>Title</h1></header><div class="article-body"><p>Keep body</p>'+body_links+'</div><aside class="related-posts"><h2>Povezani članci</h2><ul><li>Automatic</li></ul></aside></article></main></body></html>',encoding='utf-8')
+        site_schema = '<script type="application/ld+json" data-peremin-schema="site">{"@graph":[{"@type":"WebPage","inLanguage":"hr"}]}</script>'
+        credentials = '<!-- peremin-credentials -->' if d.get('type') == 'page' else ''
+        p.write_text('<html><head>'+site_schema+'</head><body><main><article class="article-shell"><header class="article-header"><h1>Title</h1></header><div class="article-body"><p>Keep body</p>'+body_links+'</div><aside class="related-posts"><h2>Povezani članci</h2><ul><li>Automatic</li></ul></aside></article>'+credentials+'</main></body></html>',encoding='utf-8')
     (dist/'index.html').write_text('<html><head></head><body></body></html>',encoding='utf-8')
     # Widget integrations have their own tests; these fixtures exercise the shared SEO output.
     import postprocess_seo
@@ -25,8 +27,14 @@ with TemporaryDirectory() as folder:
         html=(dist/src.parent.name/'index.html').read_text(encoding='utf-8')
         assert 'class="article-byline"' in html, src.parent.name+' missing signature'
         assert html.count('class="related-posts"')==1
+        assert html.count('href="/about-me/" rel="author"')==2
+        assert html.index('class="article-body"') < html.index('class="article-author"') < html.index('class="related-posts"')
         assert 'Automatic' not in html
         graph=json.loads(re.search(r'data-peremin-schema="blog-posting">\s*(.*?)</script>',html,re.S)[1])['@graph']
+        webpage=json.loads(re.search(r'data-peremin-schema="site">\s*(.*?)</script>',html,re.S)[1])['@graph'][0]
+        assert webpage['inLanguage']==graph[0]['inLanguage']==d.get('language','hr')
+        assert webpage['mainEntity']=={'@id':graph[0]['@id']}
+        assert webpage['breadcrumb']=={'@id':graph[1]['@id']}
         author=graph[0]['author']
         assert author['name']=='Goran Peremin' and author['@id'].endswith('/about-me/#person')
         assert '<p>Keep body</p>' in html
@@ -39,7 +47,18 @@ with TemporaryDirectory() as folder:
         for slug in hidden:
             assert f'href="/{slug}/"' not in outside_body
     about=(dist/'about-me/index.html').read_text(encoding='utf-8')
-    assert '"@type":"ProfilePage"' in about
+    profile=json.loads(re.search(r'data-peremin-schema="profile">\s*(.*?)</script>',about,re.S)[1])
+    assert profile['@type']=='ProfilePage'
+    assert profile['mainEntity']['@id']=='https://www.peremin.com/about-me/#person'
+    assert profile['mainEntity']['mainEntityOfPage']=={'@id':profile['@id']}
+    credentials=json.loads((root/'docs/credentials.json').read_text(encoding='utf-8'))
+    assert len({credential['id'] for credential in credentials})==len(credentials)
+    assert about.count('class="credential-card"')==len(credentials)
+    assert about.count('/assets/credentials.js')==1
+    proofs={credential['id']:credential['proof'] for credential in credentials if credential.get('proof')}
+    actual_proofs={entry['@id'].split('#')[1]:entry['url'] for entry in profile['mainEntity']['hasCredential']}
+    assert actual_proofs==proofs
+    for key in actual_proofs: assert f'id="{key}"' in about
     for slug in visible: assert f'href="/{slug}/"' in about
     for slug in hidden: assert f'href="/{slug}/"' not in about
     first={p.relative_to(dist):p.read_bytes() for p in dist.rglob('*.html')}

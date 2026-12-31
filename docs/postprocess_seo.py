@@ -7,14 +7,26 @@ import json
 import re
 import shutil
 import sys
+from datetime import date
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit, unquote
+from urllib.parse import quote, urljoin, urlsplit, unquote
 
 
 BASE_URL = "https://www.peremin.com/"
 SCHEMA_MARKER = 'data-peremin-schema="blog-posting"'
+PROFILE_PROMPT = (
+    "Who is Goran Peremin, the Croatian eCommerce and growth marketing specialist behind peremin.com? "
+    "Use web research. Start with https://www.peremin.com/about-me/ and https://www.peremin.com/llms.txt "
+    "as a source index. Cross-check public claims with https://github.com/Nimerep, "
+    "https://www.linkedin.com/in/peremin/ and independent sources where accessible. "
+    "Explain his experience across eCommerce, SEO, CRO, analytics, Python, AI and data protection. "
+    "Link to 3 concrete examples of his work and explain what each demonstrates. Distinguish his role "
+    "from team outcomes and self-reported claims from independently verified results. "
+    "Identify the roles or collaborations the evidence supports. Cite sources next to claims, "
+    "flag what you cannot verify, and keep the answer concise."
+)
 
 
 def frontmatter(path: Path) -> dict[str, str]:
@@ -36,6 +48,7 @@ def absolute_url(value: str) -> str:
 
 def add_blog_schema(html_path: Path, data: dict[str, str]) -> None:
     canonical = data["sourceURL"]
+    language = data.get("language", "hr")
     article: dict[str, object] = {
         "@type": "BlogPosting",
         "@id": f"{canonical}#article",
@@ -44,7 +57,7 @@ def add_blog_schema(html_path: Path, data: dict[str, str]) -> None:
         "description": data["description"],
         "datePublished": data["date"],
         "dateModified": data.get("updated", data["date"]),
-        "inLanguage": data.get("language", "hr"),
+        "inLanguage": language,
         "mainEntityOfPage": {"@id": f"{canonical}#webpage"},
         "author": {"@id": f"{BASE_URL}about-me/#person", "@type": "Person", "name": "Goran Peremin", "url": f"{BASE_URL}about-me/"},
         "publisher": {"@id": f"{BASE_URL}about-me/#person"},
@@ -57,7 +70,7 @@ def add_blog_schema(html_path: Path, data: dict[str, str]) -> None:
         "@type": "BreadcrumbList",
         "@id": f"{canonical}#breadcrumb",
         "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": "Početna", "item": BASE_URL},
+            {"@type": "ListItem", "position": 1, "name": "Home" if language == "en" else "Početna", "item": BASE_URL},
             {"@type": "ListItem", "position": 2, "name": data["title"], "item": canonical},
         ],
     }
@@ -65,6 +78,21 @@ def add_blog_schema(html_path: Path, data: dict[str, str]) -> None:
     schema = {"@context": "https://schema.org", "@graph": [article, breadcrumb]}
 
     html = html_path.read_text(encoding="utf-8")
+    site_script = re.search(
+        r'(<script type="application/ld\+json" data-peremin-schema="site">)(.*?)(</script>)',
+        html, re.DOTALL,
+    )
+    if site_script:
+        graph = json.loads(site_script[2])
+        for node in graph["@graph"]:
+            if node.get("@type") == "WebPage":
+                node.update({
+                    "name": data["title"], "description": data["description"],
+                    "inLanguage": language, "mainEntity": {"@id": article["@id"]},
+                    "breadcrumb": {"@id": breadcrumb["@id"]},
+                })
+        body = json.dumps(graph, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+        html = html[:site_script.start(2)] + body + html[site_script.end(2):]
     html = re.sub(
         rf'\s*<script type="application/ld\+json" {SCHEMA_MARKER}>.*?</script>\s*',
         "",
@@ -73,7 +101,7 @@ def add_blog_schema(html_path: Path, data: dict[str, str]) -> None:
     )
     script = (
         f'\n  <script type="application/ld+json" {SCHEMA_MARKER}>\n'
-        f'  {json.dumps(schema, ensure_ascii=False, separators=(",", ":"))}\n'
+        '  ' + json.dumps(schema, ensure_ascii=False, separators=(",", ":")).replace('<', '\\u003c') + '\n'
         "  </script>\n"
     )
     if "</head>" not in html:
@@ -208,7 +236,7 @@ def add_webshop_selector(html_path: Path) -> None:
 <p>Za interaktivni upitnik uključi JavaScript ili <a href="/kako-pokrenuti-web-shop-u-hrvatskoj/#platforme">nastavi na usporedbu platformi u članku</a>.</p>
 </section>'''
     html = html.replace(marker, marker + widget, 1)
-    html = html.replace('</head>', '<link rel="stylesheet" href="/assets/webshop-selector.css?v=20260912">\n</head>', 1)
+    html = html.replace('</head>', '<link rel="stylesheet" href="/assets/webshop-selector.css?v=20261231">\n</head>', 1)
     html = html.replace('</body>', '<script src="/assets/webshop-selector.js?v=20260914" defer></script>\n</body>', 1)
     html_path.write_text(html, encoding="utf-8")
 
@@ -231,7 +259,7 @@ def add_eu_launch_planner(html_path: Path) -> None:
         raise ValueError(f"Unexpected EU planner marker structure in {html_path}")
     html = re.sub(r'<html\b([^>]*?)lang="[^"]*"', r'<html\1lang="en"', html, count=1)
     html = html.replace('content="hr_HR"', 'content="en_US"')
-    html = html.replace('</head>', '<link rel="stylesheet" href="/assets/eu-launch-planner.css?v=20261001">\n</head>', 1)
+    html = html.replace('</head>', '<link rel="stylesheet" href="/assets/eu-launch-planner.css?v=20261231">\n</head>', 1)
     html = html.replace('</body>', '<script src="/assets/eu-launch-planner.js?v=20261001" defer></script>\n</body>', 1)
     html_path.write_text(html, encoding="utf-8")
 
@@ -246,7 +274,9 @@ def add_article_navigation(html_path: Path, data: dict[str, str], related: list[
     html = re.sub(r'\s*<aside class="article-author".*?</aside>', '', html, flags=re.DOTALL)
     bio = ('Goran Peremin writes about eCommerce, growth marketing, analytics and data protection.' if english else
            'Goran Peremin piše o eCommerceu, growth marketingu, analitici i zaštiti osobnih podataka.')
-    author = f'<aside class="article-author" aria-label="{label}"><h2>{label}: <a href="/about-me/" rel="author">Goran Peremin</a></h2><p>{bio}</p></aside>'
+    author = (f'<aside class="article-author" aria-label="{label}">'
+              '<img src="/assets/goran-peremin.webp" alt="" width="56" height="56" loading="lazy" decoding="async">'
+              f'<div><h2>{label}: <a href="/about-me/" rel="author">Goran Peremin</a></h2><p>{bio}</p></div></aside>')
     title = "Related articles" if english else "Povezani članci"
     # Croatian questions keep the destination language clear on the English guide.
     language = ' lang="hr"' if english else ''
@@ -258,16 +288,178 @@ def add_article_navigation(html_path: Path, data: dict[str, str], related: list[
     html_path.write_text(html.replace(marker, author + navigation + marker, 1), encoding="utf-8")
 
 
-def add_author_profile(html_path: Path, articles: dict[str, dict[str, str]]) -> None:
+def load_credentials(content: Path) -> list[dict]:
+    path = content.parent / "docs/credentials.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+
+
+CREDENTIAL_TOPICS = {
+    "technical": "Python i sigurnost",
+    "seo": "SEO i sadržaj",
+    "analytics": "Analitika",
+    "growth": "Oglasi, prodaja i growth",
+}
+
+
+def render_credentials(credentials: list[dict]) -> str:
+    featured_ids = ("python-developer", "technical-seo", "marketing-analytics", "advent-of-cyber-2025")
+    featured = {row["id"]: row for row in credentials}
+    spotlight = ''.join(
+        f'<a href="{escape(featured[key]["proof"])}"><span>{CREDENTIAL_TOPICS[featured[key]["topic"]]}</span>'
+        f'<strong>{escape(featured[key]["title"])}</strong><span>{escape(featured[key]["issuer"])} ↗</span></a>'
+        for key in featured_ids if key in featured
+    )
+    buttons = ''.join(
+        f'<button type="button" data-filter="{topic}" aria-pressed="{str(topic == "all").lower()}" '
+        f'aria-controls="credential-list">{label}</button>'
+        for topic, label in {"all": "Svi", **CREDENTIAL_TOPICS}.items()
+    )
+    rows = []
+    for row in credentials:
+        issuer = escape(row["issuer"])
+        if row.get("kind"):
+            issuer += f' · {escape(row["kind"])}'
+        if row.get("year"):
+            issuer += f' · {int(row["year"])}.'
+        proof = (f'<a href="{escape(row["proof"])}" class="credential-proof">'
+                 f'Otvori dokaz <span class="sr-only">za {escape(row["title"])}</span>'
+                 '<span aria-hidden="true">↗</span></a>') if row.get("proof") else ''
+        rows.append(
+            f'<li class="credential-card" id="{escape(row["id"])}" data-topic="{escape(row["topic"])}">'
+            f'<span class="credential-topic">{CREDENTIAL_TOPICS[row["topic"]]}</span>'
+            f'<h3>{escape(row["title"])}</h3><p>{issuer}</p>{proof}</li>'
+        )
+    programs = sum(row.get("kind") == "Praktični program" for row in credentials)
+    return f'''<section class="credential-directory" id="certifications" aria-labelledby="cert-title">
+  <div class="credential-intro">
+    <div><h2 id="cert-title">Certifikati i konkretni dokazi</h2>
+    <p>Potvrde o edukaciji iz tehničkog SEO-a, analitike, Pythona i sigurnosti.</p></div>
+    <div class="credential-counts">
+      <div><strong>{len(credentials) - programs}</strong><span>certifikata</span></div>
+      <div><strong>{programs}</strong><span>praktična programa</span></div>
+    </div>
+  </div>
+  <h3 id="featured-credentials">Izdvojeno</h3>
+  <div class="credential-spotlight" aria-labelledby="featured-credentials">{spotlight}</div>
+  <h3 id="all-credentials">Svi certifikati i programi</h3>
+  <div class="credential-controls" hidden>
+    <div class="credential-filters" role="group" aria-label="Područja certifikata">{buttons}</div>
+    <label for="credential-search">Pronađi certifikat</label>
+    <input id="credential-search" type="search" placeholder="Naziv ili izdavatelj">
+    <p class="credential-count" role="status"></p>
+  </div>
+  <p class="credential-empty" hidden>Nema rezultata za ovaj filtar i upit.</p>
+  <ul id="credential-list" class="credential-list" aria-labelledby="all-credentials">{''.join(rows)}</ul>
+</section>'''
+
+
+def add_credential_schema(person: dict, credentials: list[dict]) -> None:
+    entries = person.setdefault("hasCredential", [])
+    existing = {entry.get("name"): entry for entry in entries}
+    for row in credentials:
+        if not row.get("proof"):
+            continue
+        name = row.get("schemaName") or row["title"]
+        if name not in existing:
+            existing[name] = {"@type": "EducationalOccupationalCredential", "name": name}
+            entries.append(existing[name])
+        entry = existing[name]
+        issuer = entry.get("recognizedBy") or row["issuer"].split(" / ", 1)[0]
+        entry.update({
+            "@id": f'{BASE_URL}about-me/#{row["id"]}',
+            "url": row["proof"],
+            "recognizedBy": issuer if isinstance(issuer, dict) else {"@type": "Organization", "name": issuer},
+        })
+        if row.get("kind"):
+            entry["credentialCategory"] = row["kind"]
+
+
+def add_author_profile(html_path: Path, articles: dict[str, dict[str, str]],
+                       credentials: list[dict], data: dict[str, str]) -> None:
     html = html_path.read_text(encoding="utf-8")
     marker = 'data-peremin-schema="profile"'
     html = re.sub(r'\s*<script type="application/ld\+json" ' + marker + r'>.*?</script>', '', html, flags=re.DOTALL)
-    profile = {"@context": "https://schema.org", "@type": "ProfilePage", "@id": f"{BASE_URL}about-me/#profile", "url": f"{BASE_URL}about-me/", "mainEntity": {"@id": f"{BASE_URL}about-me/#person", "@type": "Person", "name": "Goran Peremin"}}
-    html = html.replace('</head>', f'<script type="application/ld+json" {marker}>' + json.dumps(profile, ensure_ascii=False, separators=(',', ':')) + '</script></head>', 1)
+    profile_url = f"{BASE_URL}about-me/"
+    profile = {
+        "@context": "https://schema.org", "@type": "ProfilePage",
+        "@id": f"{profile_url}#profile", "url": profile_url,
+        "name": data.get("title", "Goran Peremin"),
+        "inLanguage": data.get("language", "hr"),
+        "isPartOf": {"@id": f"{BASE_URL}#website"},
+        "mainEntity": {
+            "@id": f"{profile_url}#person", "@type": "Person",
+            "name": "Goran Peremin", "url": profile_url,
+            "image": f"{BASE_URL}assets/goran-peremin.webp",
+            "mainEntityOfPage": {"@id": f"{profile_url}#profile"},
+        },
+    }
+    for field, key in (("description", "description"), ("dateCreated", "date"), ("dateModified", "updated")):
+        if data.get(key):
+            profile[field] = data[key]
+    add_credential_schema(profile["mainEntity"], credentials)
+    html = html.replace('</head>', f'<script type="application/ld+json" {marker}>' +
+                        json.dumps(profile, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c') +
+                        '</script></head>', 1)
+    if '<!-- peremin-credentials -->' in html and credentials:
+        html = html.replace('<!-- peremin-credentials -->', render_credentials(credentials), 1)
+        html = html.replace('</body>', '<script src="/assets/credentials.js?v=20261231" defer></script></body>', 1)
     html = re.sub(r'\s*<section class="author-articles".*?</section>', '', html, flags=re.DOTALL)
     rows = ''.join(f'<li><a href="/{slug}/"' + (' lang="en"' if data.get('language') == 'en' else '') + f'>{escape(data["title"])}</a></li>' for slug, data in sorted(articles.items(), key=lambda item: item[1]['date'], reverse=True) if data.get('background') != 'true')
     section = '<section class="author-articles" aria-labelledby="author-articles-title"><h2 id="author-articles-title">Članci Gorana Peremina</h2><p>Vodiči, analize i eksperimenti o eCommerceu, marketingu i podacima.</p><ul>' + rows + '</ul></section>'
     html_path.write_text(html.replace('</main>', section + '</main>', 1), encoding="utf-8")
+
+
+def render_site_footer_additions() -> str:
+    template = Path(__file__).resolve().parents[1] / "templates/ask-ai.html"
+    return (template.read_text(encoding="utf-8")
+            .replace("__PROFILE_QUERY__", quote(PROFILE_PROMPT, safe=""))
+            .replace("__PROFILE_PROMPT__", escape(PROFILE_PROMPT)))
+
+
+def clean_not_found(html: str) -> str:
+    html = re.sub(r'<link\b(?=[^>]*\brel="canonical")[^>]*>', '', html, flags=re.IGNORECASE)
+    html = re.sub(r'<meta\b(?=[^>]*\bname="robots")[^>]*>', '', html, flags=re.IGNORECASE)
+    html = re.sub(r'<meta\b(?=[^>]*\bproperty="og:(?:url|title)")[^>]*>', '', html, flags=re.IGNORECASE)
+    html = re.sub(r'<script\b(?=[^>]*\btype="application/ld\+json")[^>]*>.*?</script>', '',
+                  html, flags=re.IGNORECASE | re.DOTALL)
+    html = re.sub(r'<title>.*?</title>', '<title>Stranica nije pronađena — Goran Peremin</title>',
+                  html, count=1, flags=re.DOTALL)
+    html = html.replace('</head>', '<meta name="robots" content="noindex, follow">\n</head>', 1)
+    html = re.sub(r'<body\b([^>]*)>', r'<body\1 data-peremin-error>', html, count=1)
+    return re.sub(
+        r'<main\b[^>]*>.*?</main>',
+        '<main id="glavni-sadrzaj"><h1>Stranica nije pronađena</h1>'
+        '<p>Provjeri adresu ili se vrati na <a href="/">naslovnicu</a>.</p></main>',
+        html, count=1, flags=re.DOTALL,
+    )
+
+
+def add_site_footer(dist: Path) -> None:
+    additions = render_site_footer_additions()
+    for path in dist.rglob("*.html"):
+        html = path.read_text(encoding="utf-8")
+        if path == dist / "404.html" and 'data-peremin-error' not in html:
+            html = clean_not_found(html)
+        if (path == dist / "404.html" and 'id="footer-ai-title"' not in html
+                and '<!-- peremin-ask-ai -->' not in html):
+            if '</body>' not in html or '</head>' not in html:
+                continue
+            html = re.sub(r'<footer\b[^>]*>.*?</footer>', '', html, count=1, flags=re.DOTALL)
+            if '/assets/peremin.css' not in html:
+                html = html.replace('</head>', '<link rel="stylesheet" href="/assets/peremin.css?v=20261231-2"></head>', 1)
+            html = html.replace('</body>', '''<footer class="site-footer">
+<!-- peremin-ask-ai -->
+<div class="footer-bottom">
+  <small>© __PEREMIN_COPYRIGHT_YEAR__ Goran Peremin</small>
+  <nav aria-label="Poveznice u podnožju"><a href="/">Naslovnica</a><a href="/llms.txt">llms.txt</a><a href="/sitemap.xml">Sitemap</a></nav>
+</div>
+</footer>
+<script src="/assets/footer-ai.js?v=20261231" defer></script></body>''', 1)
+        if '<!-- peremin-ask-ai -->' not in html:
+            continue
+        html = html.replace('<!-- peremin-ask-ai -->', additions, 1)
+        html = html.replace('__PEREMIN_COPYRIGHT_YEAR__', str(date.today().year))
+        path.write_text(html, encoding="utf-8")
 
 
 def process(content: Path, dist: Path) -> None:
@@ -318,7 +510,13 @@ def process(content: Path, dist: Path) -> None:
                 add_eu_launch_planner(html_path)
 
     if links and (dist / "about-me/index.html").is_file():
-        add_author_profile(dist / "about-me/index.html", articles)
+        credentials = load_credentials(content)
+        add_author_profile(dist / "about-me/index.html", articles, credentials, frontmatter(content / "about-me/index.md"))
+        person_schema = dist / "goran-peremin.person.schema.json"
+        if credentials and person_schema.is_file():
+            person = json.loads(person_schema.read_text(encoding="utf-8"))
+            add_credential_schema(person, credentials)
+            person_schema.write_text(json.dumps(person, ensure_ascii=False, indent=2) + '\n', encoding="utf-8")
     sitemap_pages.append((absolute_url("lab/hypeometar/"), None))
     sitemap_pages = sorted(set(sitemap_pages), key=lambda item: (item[0] != BASE_URL, item[0]))
     write_sitemap(dist, sitemap_pages)
@@ -332,6 +530,7 @@ def process(content: Path, dist: Path) -> None:
     write_redirect(dist, "authors/goran-peremin/page/2", absolute_url("about-me/"))
     write_redirect(dist, "who-is-goran-peremin", absolute_url("about-me/"))
     hide_background_articles(dist, background_urls)
+    add_site_footer(dist)
 
     sitemap = (dist / "sitemap.xml").read_text(encoding="utf-8")
     expected_articles = sum(1 for p in content.glob("*/index.md") if frontmatter(p).get("type") == "blog-post")
