@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Detektor slabljenja potražnje</title>
+<meta name="description" content="Učitaj podatke o prodaji i odvoji sezonske oscilacije od stvarnog slabljenja potražnje.">
+<link rel="canonical" href="https://www.peremin.com/lab/detektor-slabljenja-potraznje/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a1013;--surface:#111a1e;--soft:#192728;--ink:#f2f7f4;--mut:#a7b9b4;--line:#2a3d3b;--acc:#a7f878;--on:#101811;--blue:#4d9fff;--grey:#7f928d;--bad:#ffb1a6}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.5vw,44px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+h1{font-size:18px;font-weight:600;margin:0 0 18px}h1::before{content:'GP';display:inline-grid;place-items:center;width:40px;height:40px;border-radius:8px;background:#18332b;font-weight:800;font-size:16px;margin-right:12px}
+#verdict{font-size:clamp(30px,4.6vw,50px);line-height:1.06;font-weight:900;letter-spacing:-.03em;margin:0;max-width:25ch;text-wrap:balance}
+#why{margin:16px 0 0;max-width:68ch;font-size:17px}#src{margin:12px 0 0;font-size:14px;color:var(--mut)}
+h2{font-size:24px;line-height:1.15;font-weight:800;margin:0 0 6px}h3{font-size:17px;margin:0 0 8px;font-weight:800}
+p{margin:0 0 12px;max-width:68ch}.mut{color:var(--mut);font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(0,1fr);gap:clamp(28px,4vw,56px)}@media(max-width:960px){main{grid-template-columns:minmax(0,1fr)}}
+section{margin-top:44px}.first{margin-top:0}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}.act select{width:auto;max-width:100%}
+svg{display:block;width:100%;touch-action:pan-y}svg text{font:13px Inter,system-ui,sans-serif;fill:var(--mut)}svg text.b{fill:var(--ink);font-weight:600;paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.plot{position:relative}.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.45;width:200px;z-index:2}.tip b{display:block}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin:4px 0 8px}.key i{display:inline-block;width:16px;height:3px;margin-right:6px;vertical-align:4px;border-radius:2px}.key i.d{height:9px;width:9px;border-radius:50%;vertical-align:0}.key i.a{height:12px;vertical-align:-1px;opacity:.35}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px 24px;margin:22px 0 0}.facts b{display:block;font-size:26px;line-height:1.2;font-weight:800}.facts span{font-size:14px;color:var(--mut)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.seg button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.rows div{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 5em 7em;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.rows div:last-child{font-weight:800;border-top:2px solid var(--ink)}
+.rows em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.rows .t{height:14px;position:relative;background:linear-gradient(var(--grey),var(--grey)) 50%/1px 100% no-repeat}.rows .t i{position:absolute;top:0;bottom:0;border-radius:3px}
+.mon{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:12px;text-align:center;font-size:13px}.mon .c{height:130px;position:relative;border-bottom:1px solid var(--grey)}.mon .c i{position:absolute;inset:auto 12% 0;background:var(--blue);border-radius:4px 4px 0 0}.mon .c b{position:absolute;left:-4px;right:-4px;font-size:13px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:13.5px;font-weight:600;color:var(--mut);vertical-align:bottom}td.r,th.r{text-align:right;white-space:nowrap}
+td button{background:none;border:0;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--grey)}tr.sel td{background:var(--soft)}
+.st::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;border:2px solid var(--grey)}.st.bad::before{background:var(--bad);border-color:var(--bad);border-radius:2px}.st.up::before{background:var(--acc);border-color:var(--acc)}
+fieldset{border:0;padding:0;margin:0 0 30px}legend{font-size:20px;font-weight:800;padding:0;margin-bottom:8px}
+.f{padding:7px 0}.f label{display:block;font-weight:600;margin-bottom:4px}.f small{display:block;color:var(--mut);font-size:13.5px;line-height:1.4;margin-top:4px}
+input:not([type=file]),select,textarea{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:0 10px;height:44px;width:100%}textarea{height:110px;padding:10px;font-size:14px}
+button,.file{font:600 16px Inter,system-ui,sans-serif;min-height:44px;padding:9px 16px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+.file{background:var(--acc);border-color:var(--acc);color:var(--on)}.file input{position:absolute;opacity:0;width:1px;height:1px}
+:is(button,input,select,textarea,summary):focus-visible,.file:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.drop{border:2px dashed var(--grey);border-radius:8px;padding:16px}.drop.on{border-color:var(--acc)}
+.note{background:var(--soft);padding:12px 14px;border-radius:8px;font-size:14.5px;margin:10px 0}.note.err{color:var(--bad);font-weight:600}
+summary{cursor:pointer;font-weight:600;padding:10px 0}
+.low{background:var(--surface);border-top:1px solid var(--line)}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px;margin-top:16px}.cols p{margin:0}
+.busy #verdict,.busy #res{opacity:.55}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td,.stack td.r{display:grid;grid-template-columns:10em minmax(0,1fr);border:0;padding:3px 6px;text-align:left;white-space:normal}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13.5px}.st::before{display:none!important}.rows div{grid-template-columns:minmax(0,1fr) 4.5em 6.5em}.rows .t{display:none}.mon .c b{font-size:0}}
+
+.tools-back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: .35rem; color: #7de8c5; font-weight: 700; text-decoration: none }
+.tools-back:is(:hover, :focus-visible) { text-decoration: underline }
+</style></head><body>
+<header class="band"><div class="in">
+<a class="tools-back" href="/alati/">← Svi alati</a>
+<h1>Detektor slabljenja potražnje</h1>
+<p id="verdict" aria-live="polite">Računam…</p><p id="why"></p><p id="src"></p>
+<div class="act"><select id="prod" aria-label="Što analiziram"></select><label class="file">Učitaj svoju prodaju<input type="file" class="fi" accept=".csv,.txt,.tsv,text/csv"></label><button id="copy" type="button">Kopiraj zaključak</button></div>
+</div></header>
+<div class="band"><main class="in"><div id="res">
+<section class="first"><h2 id="t2">Potražnja bez sezone</h2><p class="mut" id="s2"></p>
+<div class="key" id="k2"></div><div class="plot"><svg id="c2" height="270" role="img" aria-label="Prodaja očišćena od sezone i procijenjeni trend"></svg><div class="tip" id="tip2" hidden></div></div>
+<div class="facts" id="facts"></div></section>
+<section><h2>Stvarna prodaja</h2><p class="mut" id="s1"></p><div class="key" id="k1"></div>
+<div class="plot"><svg id="c1" height="230" role="img" aria-label="Stvarna prodaja i očekivana sezona"></svg><div class="tip" id="tip1" hidden></div></div></section>
+<div id="more">
+<section><h2>Koliko je kriva sezona?</h2><div class="seg" role="group" aria-label="Usporedba"><button type="button" id="cmp0"></button><button type="button" id="cmp1"></button></div><p id="spT"></p><div class="rows" id="rows"></div><p class="mut" style="margin-top:8px">Postoci se množe, a količine se zbrajaju. Ostalo su kampanje, praznici izvan obrasca i slučajne oscilacije.</p></section>
+<section id="prS"><h2>Koji proizvodi slabe?</h2><p class="mut" id="prN"></p><table class="stack" id="prT"></table></section>
+<section><h2>Uobičajena sezona</h2><p class="mut" id="moT"></p><div class="mon" id="mon"></div></section>
+<section id="brS"><h2>Svi pronađeni lomovi</h2><p class="mut">Raspon datuma pokriva 90 % ponovljenih simulacija.</p><table class="stack" id="brT"></table></section>
+</div></div>
+<aside>
+<fieldset><legend>Podaci o prodaji</legend>
+<div class="drop" id="drop"><p>Učitaj CSV s datumom i prodajom. Može biti po danu, tjednu, mjesecu ili narudžbi. Treba najmanje 18 mjeseci, a najbolje tri godine.</p>
+<label class="file">Odaberi CSV<input type="file" class="fi" accept=".csv,.txt,.tsv,text/csv"></label>
+<p class="mut" style="margin:12px 0 0">Datoteka se čita samo u tvom pregledniku. Ne šalje se i ne sprema.</p></div>
+<details id="pasteBox"><summary>Ili zalijepi podatke</summary><textarea id="paste" aria-label="Podaci o prodaji" placeholder="datum;proizvod;količina;zaliha;cijena&#10;2024-01-08;Ruksak;42;120;59,00"></textarea><div class="btns"><button type="button" id="usePaste">Učitaj zalijepljeno</button></div></details>
+<div id="map" hidden><h3 style="margin-top:14px">Koji stupac je što?</h3><div id="mapF"></div></div>
+<div class="note" id="note" role="status"></div><button type="button" id="sample" hidden>Vrati primjer</button></fieldset>
+<fieldset><legend>Postavke</legend>
+<div class="f"><label for="unit">Gledaj prodaju po</label><select id="unit"><option value="auto">Automatski</option><option value="week">Tjednu</option><option value="month">Mjesecu</option></select><small>Mjesec je bolji za proizvode koji se rijetko prodaju.</small></div>
+<div class="f"><label for="alpha">Osjetljivost</label><select id="alpha"><option value="0.01">Oprezno: oko 1 % lažnih lomova</option><option value="0.05">Uobičajeno: oko 5 %</option><option value="0.1">Osjetljivo: oko 10 %</option></select><small>Osjetljivija postavka ranije vidi pad, ali češće griješi.</small></div>
+<div class="f"><label for="gap">Razdoblja bez redaka</label><select id="gap"><option value="0">Nije bilo prodaje</option><option value="1">Podaci nedostaju</option></select></div>
+<div class="f"><label for="cur">Jedinica</label><select id="cur"><option value="kom.">Komadi</option><option value="€">Euri</option><option value="nar.">Narudžbe</option></select></div></fieldset>
+<fieldset><legend>Izostavi razdoblje</legend><p class="mut">Za kvar shopa, nestanak robe ili veliku jednokratnu kampanju, da ih alat ne protumači kao promjenu potražnje.</p>
+<div class="two"><div class="f"><label for="x0">Od</label><input type="date" id="x0"></div><div class="f"><label for="x1">Do</label><input type="date" id="x1"></div></div>
+<div class="btns"><button type="button" id="xadd">Izostavi</button></div><p class="mut" id="xerr" role="status"></p><div class="btns" id="xl"></div></fieldset>
+</aside></main></div>
+<div class="band low"><div class="in"><h2>Kako alat računa</h2><div class="cols">
+<div><h3>Sezona</h3><p>Iz svih godina uči godišnji obrazac te posebno Black Friday, Božić i Uskrs. Jednokratne skokove prepozna i ne uzima u obzir. Sezona i trend računaju se zajedno, pa pad ne završi skriven u sezoni.</p></div>
+<div><h3>Lom</h3><p>Isprobava svaki mogući datum naglog skoka ili promjene smjera. Lom prihvaća samo ako je veći od onoga što bi proizvela slučajnost, prema 300 simulacija istog šuma.</p></div>
+<div><h3>Zaliha</h3><p>Nulta prodaja bez robe nije nulta potražnja. Ako učitaš zalihu, razdoblja bez robe ne ulaze u izračun za taj proizvod.</p></div>
+<div><h3>Granica alata</h3><p>Pokazuje kada je potražnja pala, ali ne i zašto. Provjeri cijenu, vidljivost na tražilicama, oglase i konkurenciju oko datuma loma. Lažnih je lomova više kod prodaje koja se kreće u dugim valovima i kad ima manje od tri godine podataka.</p></div>
+</div></div></div>
+<script id="eng">
+const DAY=864e5,rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=r=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());
+const quant=(a,q)=>{const s=[...a].sort((x,y)=>x-y),i=q*(s.length-1),f=Math.floor(i);return s[f]+(s[Math.min(f+1,s.length-1)]-s[f])*(i-f)};
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+
+/* ---------- vrijeme ---------- */
+const wkOf=t=>Math.floor((t/DAY+3)/7),wkStart=i=>(i*7-3)*DAY,moOf=t=>{const d=new Date(t);return d.getUTCFullYear()*12+d.getUTCMonth()},moStart=i=>Date.UTC(Math.floor(i/12),i%12,1);
+const perOf=(t,u)=>u==='week'?wkOf(t):moOf(t),perStart=(i,u)=>u==='week'?wkStart(i):moStart(i);
+const easter=y=>{const a=y%19,b=Math.floor(y/100),c=y%100,d=b>>2,e=b%4,g=Math.floor((8*b+13)/25),h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=h+l-7*m+114;return Date.UTC(y,Math.floor(n/31)-1,n%31+1)};
+const blackFriday=y=>{const d=new Date(Date.UTC(y,10,1)).getUTCDay();return Date.UTC(y,10,1+(4-d+7)%7+22)};
+const holiday=[y=>blackFriday(y),y=>Date.UTC(y,11,25),y=>easter(y)-2*DAY];
+const phase=(i,u)=>{const a=perStart(i,u),b=perStart(i+1,u),m=(a+b)/2,y=new Date(m).getUTCFullYear();return(m-Date.UTC(y,0,1))/(Date.UTC(y+1,0,1)-Date.UTC(y,0,1))};
+
+/* rows: [{t,v,p?,s?,c?}] -> niz jednakih razdoblja. gap=true: razdoblje bez redaka nije nula nego nepoznato */
+function grain(rows){const d=[...new Set(rows.map(r=>Math.floor(r.t/DAY)))].sort((a,b)=>a-b);if(d.length<3)return'day';const g=[];for(let i=1;i<d.length;i++)g.push(d[i]-d[i-1]);const m=quant(g,.5);
+ return m>=25?'month':m>=6&&quant(g,.1)>=5?'week':'day'}
+function series(rows,u,o={}){const gr=o.grain||grain(rows),R=o.range;let lo=Infinity,hi=-Infinity;if(o.range)[lo,hi]=R;else for(const r of rows){if(r.t<lo)lo=r.t;if(r.t>hi)hi=r.t}
+ let a=perOf(lo,u),b=perOf(hi,u);if(gr!=='month'&&!(gr==='week'&&u==='week')){const slack=gr==='week'?6*DAY:0;if(lo>perStart(a,u)+slack)a++;if(hi+DAY+slack<perStart(b+1,u))b--}
+ const n=Math.max(0,b-a+1),v=Array(n).fill(0),k=Array(n).fill(0),out=Array(n).fill(false),pc=Array(n).fill(0),pn=Array(n).fill(0);
+ for(const r of rows){const i=perOf(r.t,u)-a;if(i<0||i>=n)continue;v[i]+=r.v;k[i]++;if(o.stock&&r.s<=0)out[i]=true;if(r.c>0){pc[i]+=r.c;pn[i]++}}
+ const why=v.map((x,i)=>{const s=perStart(a+i,u),e=perStart(a+i+1,u);if((o.excl||[]).some(([p,q])=>p<e&&q>=s))return'izostavljeno';if(out[i])return'bez zalihe';if(!k[i]&&o.gap)return'nema podataka';return''});
+ if(u==='month')for(let i=0;i<n;i++){const s=perStart(a+i,u),e=perStart(a+i+1,u);if(gr==='week'&&n){let w=0;const off=((rows[0].t/DAY+3)%7+7)%7;for(let k=wkOf(s);k<=wkOf(e);k++){const z=wkStart(k)+off*DAY;if(z>=s&&z<e)w++}v[i]*=4.348/(w||4)}else v[i]*=30.4375*DAY/(e-s)}
+ return{u,a,n,v:v.map(x=>Math.max(0,x)),ok:why.map(x=>!x),why,price:pc.map((x,i)=>pn[i]?x/pn[i]:NaN),empty:k.filter(x=>!x).length}}
+
+/* ---------- linearna algebra ---------- */
+function ols(C,y,ridge){const p=C.length,A=C.map((c,i)=>{const r=new Float64Array(p+1);for(let j=0;j<=i;j++)r[j]=dot(c,C[j]);r[p]=dot(c,y);r[i]+=1e-9*(r[i]||1)+(ridge?ridge[i]:0);return r}),L=A;
+ for(let i=0;i<p;i++)for(let j=0;j<=i;j++){let s=L[i][j];for(let k=0;k<j;k++)s-=L[i][k]*L[j][k];L[i][j]=i===j?Math.sqrt(Math.max(s,1e-12)):s/L[j][j]}
+ const b=new Float64Array(p);for(let i=0;i<p;i++){let s=A[i][p];for(let k=0;k<i;k++)s-=L[i][k]*b[k];b[i]=s/L[i][i]}
+ for(let i=p-1;i>=0;i--){let s=b[i];for(let k=i+1;k<p;k++)s-=L[k][i]*b[k];b[i]=s/L[i][i]}return b}
+function basis(C){const Q=[];for(const c of C){const v=Float64Array.from(c),n0=Math.sqrt(dot(v,v));for(let r=0;r<2;r++)for(const q of Q){const d=dot(q,v);for(let i=0;i<v.length;i++)v[i]-=d*q[i]}const n=Math.sqrt(dot(v,v));if(n>1e-7*n0&&n>0){for(let i=0;i<v.length;i++)v[i]/=n;Q.push(v)}}return Q}
+function resid(Q,x){const v=Float64Array.from(x);for(const q of Q){const d=dot(q,v);for(let i=0;i<v.length;i++)v[i]-=d*q[i]}return v}
+
+/* ---------- model ---------- */
+const need={week:{min:78,full:104,year:52,gap:6,start:8,step:4,hinge:8,knot:13,win:8},month:{min:18,full:24,year:12,gap:3,start:3,step:2,hinge:3,knot:4,win:3}};
+const seasonRow=(i,u,K,H)=>{const f=2*Math.PI*phase(i,u),r=[];for(let k=1;k<=K;k++)r.push(Math.cos(k*f),Math.sin(k*f));for(const h of H){const s=perStart(i,u),e=perStart(i+1,u),y=new Date((s+e)/2).getUTCFullYear();r.push([y-1,y,y+1].some(z=>holiday[h](z)>=s&&holiday[h](z)<e)?1:0)}return r};
+const ev=(b,t)=>b.k==='s'?(t>=b.t?1:0):Math.max(0,t-b.t);
+function detect(S,o={}){const{u,n,a}=S,q=need[u],alpha=o.alpha??.05,B=o.B??300,r=rng(o.seed??5),fail=e=>({err:e,S,q});
+ const use=[];for(let i=0;i<n;i++)if(S.ok[i])use.push(i);
+ if(n<q.min||use.length<q.min*.8)return fail('kratko');
+ const pos=use.filter(i=>S.v[i]>0);if(pos.length<use.length*.75)return fail('rijetko');
+ const med=quant(use.map(i=>S.v[i]),.5),int=use.every(i=>Math.abs(S.v[i]-Math.round(S.v[i]))<1e-9),c=pos.length<use.length?(int?.5:.02*med):0;
+ const Y=S.v.map(x=>Math.log(x+c)),t=i=>i/q.year;
+ const H=u==='week'?[0,1,2].filter(h=>use.filter(i=>seasonRow(a+i,u,0,[h])[0]).length>=2):[];
+ const Kmax=u==='week'?(n>=150?8:6):(n>=36?4:3);
+ const knots=[];for(let k=q.knot;k<n-q.knot/2;k+=q.knot)knots.push(k);
+ let w=S.v.map(()=>1),K=2,out=new Set(),flex;
+ const allS=S.v.map((_,i)=>seasonRow(a+i,u,Kmax,H)),cut=(row,K)=>[...row.slice(0,2*K),...row.slice(2*Kmax)];
+ for(let pass=0;pass<3;pass++){const I=use.filter(i=>!out.has(i)),sw=I.map(i=>Math.sqrt(w[i]));let best=null;
+  for(let k=1;k<=Kmax;k++){const row=i=>[1,t(i),...cut(allS[i],k),...knots.map(z=>Math.max(0,(i-z)/q.year))],p=2+2*k+H.length+knots.length,C=Array.from({length:p},()=>new Float64Array(I.length));I.forEach((i,m)=>row(i).forEach((x,j)=>C[j][m]=x*sw[m]));
+   const y=I.map((i,m)=>Y[i]*sw[m]),b=ols(C,y,Array.from({length:p},(_,j)=>j>=p-knots.length?.02:0));let ss=0;y.forEach((x,m)=>{let f=0;for(let j=0;j<p;j++)f+=C[j][m]*b[j];ss+=(x-f)**2});
+   const bic=I.length*Math.log(ss/I.length+1e-9)+2*k*Math.log(I.length);if(!best||bic<best.bic)best={bic,k,f:S.v.map((_,i)=>dot(row(i),b))}}
+  K=best.k;flex=best.f;const e=use.map(i=>Y[i]-flex[i]);
+  // varijanca log-prodaje: stalni dio + dio koji raste kad je prodaja mala
+  {const m2=e.map(x=>Math.min(x*x,9*quant(e.map(z=>z*z),.5))),iv=use.map(i=>med/Math.exp(flex[i])),mx=mean(iv),my=mean(m2);let sxy=0,sxx=0;iv.forEach((x,j)=>{sxy+=(x-mx)*(m2[j]-my);sxx+=(x-mx)**2});
+   let f=clamp(sxx>1e-9?sxy/sxx:0,0,my/mx*.95),s0=Math.max(my-f*mx,my*.05);w=S.v.map((_,i)=>1/(s0+f*med/Math.exp(flex[i])));const mw=mean(use.map(i=>w[i]));w=w.map(x=>x/mw)}
+  const z=S.v.map((_,i)=>S.ok[i]?(Y[i]-flex[i])*Math.sqrt(w[i]):0),mad=1.4826*quant(use.map(i=>Math.abs(z[i])),.5)||1e-6,big=i=>Math.abs(z[i])>4*mad;
+  out=new Set(use.filter(i=>i>1&&i<n-2&&big(i)&&!(big(i-1)&&big(i-2))&&!(big(i+1)&&big(i+2))&&!(big(i-1)&&big(i+1))))}
+ const I=use.filter(i=>!out.has(i)),N=I.length,sw=I.map(i=>Math.sqrt(w[i])),y=Float64Array.from(I,(i,m)=>Y[i]*sw[m]),col=f=>Float64Array.from(I,(i,m)=>f(i)*sw[m]);
+ const base=[col(()=>1),col(t)];for(let j=0;j<2*K+H.length;j++)base.push(col(i=>cut(allS[i],K)[j]));
+ const cands=[];for(let k=q.start;k<=n-q.step;k++){cands.push({k:'s',t:k});if(k<=n-q.hinge)cands.push({k:'h',t:k})}
+ for(const b of cands){b.x=col(i=>ev(b,i));b.sup=I.filter(i=>i>=b.t).length}
+ const cs=cands.filter(b=>b.sup>=q.step&&N-b.sup>=q.step);
+ const scan=(Q,brs,e)=>{let R=[];for(const b of cs){if(brs.some(z=>Math.abs(z.t-b.t)<q.gap))continue;const x=resid(Q,b.x),xx=dot(x,x);if(xx<1e-4*dot(b.x,b.x))continue;const l=Math.sqrt(xx);for(let i=0;i<x.length;i++)x[i]/=l;R.push({b,x,l})}return R};
+ const top=(L,e)=>{let m=0,at=-1;for(let j=0;j<L.length;j++){const d=dot(L[j].x,e),v=d*d;if(v>m){m=v;at=j}}return[m,at]};
+ const ar=(phi,sd)=>{const s=Math.sqrt(1-phi*phi),g=new Float64Array(n);g[0]=gauss(r);for(let i=1;i<n;i++)g[i]=phi*g[i-1]+s*gauss(r);return Float64Array.from(I,i=>g[i]*sd)};
+ const ac=e=>{let s=0,z=0;for(let m=1;m<N;m++)if(I[m]===I[m-1]+1)s+=e[m]*e[m-1];z=dot(e,e);return s/z};
+ // procjena autokorelacije ispravljena za pristranost zbog broja parametara
+ const phiFor=(Q,L,Q0)=>{const e=resid(Q,y),o1=ac(e),lo=z=>{if(!L)return resid(Q,z);const v=resid(Q0,z),[,at]=top(L,v),x=L[at].x,d=dot(x,v);return v.map((q,i)=>q-d*x[i])};let pv=0,pr=null;for(let f=0;f<=.85;f+=.1){let s=0;for(let j=0;j<24;j++)s+=ac(lo(ar(f,1)));s/=24;if(s>=o1)return pr===null?0:pv+.1*clamp((o1-pr)/(s-pr||1),0,1);pv=f;pr=s}return .85};
+ let brs=[],crit=0,phi=0,Q=basis(base),pv=[];
+ for(let step=0;step<4;step++){const e=resid(Q,y),L=scan(Q,brs),[m,at]=top(L,e);if(at<0)break;const df=N-Q.length,T=m/(dot(e,e)/df);
+  const Q1=basis([...base,...brs.map(b=>b.x),L[at].b.x]);phi=phiFor(Q1,L,Q);const sup=[];for(let j=0;j<B;j++){const z=resid(Q,ar(phi,1));sup.push(top(L,z)[0]/(dot(z,z)/df))}
+  const cr=quant(sup,1-alpha),p=(1+sup.filter(x=>x>=T).length)/(B+1);if(!step||T>cr)crit=cr;if(T<=cr)break;
+  brs.push({...L[at].b,p});
+  for(let g=0;g<2&&brs.length>1;g++)brs=relocate(brs,y,e2=>e2);
+  Q=basis([...base,...brs.map(b=>b.x)])}
+ function relocate(bs,yy){const o2=[...bs];for(let j=0;j<o2.length;j++){const rest=o2.filter((_,i)=>i!==j),Qj=basis([...base,...rest.map(b=>b.x)]),L=scan(Qj,rest),[,at]=top(L,resid(Qj,yy));if(at>=0)o2[j]={...L[at].b,p:o2[j].p}}return o2}
+ brs.sort((x,z)=>x.t-z.t);phi=phiFor(Q);
+ const X=[...base,...brs.map(b=>b.x)],b=ols(X,y),e=resid(Q,y),s=Math.sqrt(dot(e,e)/(N-Q.length));
+ const pack=(b,brs)=>({b,brs,g:i=>b[0]+b[1]*t(i)+brs.reduce((x,z,j)=>x+b[2+2*K+H.length+j]*ev(z,i),0),raw:i=>{const r=i<n?cut(allS[i],K):cut(seasonRow(a+i,u,Kmax,H),Kmax===K?K:K);return dot(r,b.subarray(2,2+2*K+H.length))},slope:i=>b[1]/q.year+brs.reduce((x,z,j)=>x+(z.k==='h'&&i>=z.t?b[2+2*K+H.length+j]:0),0)});
+ const M=pack(b,brs),fit=S.v.map((_,i)=>M.g(i)+M.raw(i)),year=Array.from({length:q.year},(_,j)=>M.raw(n-q.year+j)),ms=Math.log(mean(year.map(Math.exp)));
+ // ponovljeni uzorci za raspone
+ const D=[],fy=Float64Array.from(I,(i,m)=>fit[i]*sw[m]);
+ let fixed=null;if(brs.length>1)fixed=brs.map((_,j)=>{const rest=brs.filter((_,i)=>i!==j),Qj=basis([...base,...rest.map(z=>z.x)]);return{Qj,L:scan(Qj,rest)}});else if(brs.length)fixed=[{Qj:basis(base),L:scan(basis(base),[])}];
+ for(let j=0;j<(o.D??200);j++){const z=ar(phi,s),ys=fy.map((x,i)=>x+z[i]);let bs=brs;if(brs.length){bs=fixed.map(({Qj,L},m)=>{const[,at]=top(L,resid(Qj,ys));return{...L[at].b}});const ds=bs.map(b=>b.t);if(ds.some((d,i)=>i&&d-ds[i-1]<q.gap))bs=brs}
+  D.push(pack(ols([...base,...bs.map(b=>b.x)],ys),bs))}
+ // najmanji pad u zadnjem prozoru koji bi alat prepoznao u 80 % slučajeva
+ const xw=resid(Q,col(i=>i>=n-q.win?1:0)),mde=1-Math.exp(-(Math.sqrt(crit)+.84)*s/Math.sqrt(dot(xw,xw)));
+ return{S,q,M,D,K,H,brs,p:brs.map(b=>b.p),phi,s,crit,out,c,ms,mde,w,season:i=>M.raw(i)-ms,fit,lvl:i=>Math.exp(M.g(i)+ms)}}
+
+/* ---------- zaključak ---------- */
+function verdict(R){if(R.err)return{code:R.err};const{M,D,S,q,brs}=R,n=S.n,e=n-1,ci=(f,a=.05)=>{const x=D.map(f);return[quant(x,a),quant(x,1-a)]};
+ const slope=M.slope(e),sci=ci(d=>d.slope(e),brs.length?.05:.02),per=x=>Math.exp(x*q.year)-1,rows=brs.map((b,j)=>{const before=M.slope(b.t-1),after=M.slope(b.t),st=M.g(b.t)-M.g(b.t-1)-before;return{b,j,before,after,jump:b.k==='s'?Math.exp(st)-1:0,neg:b.k==='s'?st<0:after<before,date:ci(d=>d.brs[j].t).map(Math.round)}});
+ const out={slope:per(slope),sci:sci.map(per),rows,code:'stabilno',flat:sci[0]<=0&&sci[1]>=0};
+ let last=rows.at(-1);
+ if(!last){if(sci[1]<0)out.code='pada';else if(sci[0]>0)out.code='raste';return out}
+ let on=null;if(!last.neg){const p=rows.filter(r=>r.neg).at(-1);if(p&&n-p.b.t<=q.year&&sci[0]<=0&&ci(m=>m.g(e)-m.g(Math.max(0,m.brs[p.j].t-1)))[1]<0)last=p}
+ if(last.neg){on=last;for(let k=rows.length-2;k>=0;k--){const r=rows[k];if(r.neg&&M.g(on.b.t-1)<M.g(r.b.t-1)&&on.b.t-r.b.t<=q.year)on=r;else break}}
+ if(on){const j=on.j,l=m=>m.g(e)-m.g(Math.max(0,m.brs[j].t-1)),L=ci(l);out.on=on;out.loss=Math.exp(l(M))-1;out.lci=L.map(x=>Math.exp(x)-1);
+  if(L[1]<0){const old=n-last.b.t>q.year;out.code=sci[1]<0?'slabi':old?'davno':'palo'}else out.code=sci[0]>0?'usporava':per(on.before)>.03?'stalo':'moguce';
+  return out}
+ out.up=last;out.code=sci[1]<0?'pada-sporije':'oporavak';return out}
+const BAD=new Set(['slabi','palo','pada','pada-sporije']);
+
+/* rastav promjene prodaje: sezona, potražnja, ostalo (LMDI, zbroj je točan) */
+function split(R,yoy){const{S,q,M}=R,W=q.win,n=S.n,A=[],B=[];for(let i=n-W;i<n;i++){const j=i-(yoy?q.year:W);if(j>=0&&S.ok[i]&&S.ok[j]){A.push(i);B.push(j)}}if(!A.length)return null;
+ const m=(I,f)=>mean(I.map(f)),a=m(A,i=>S.v[i]),b=m(B,i=>S.v[i]);if(!(a>0&&b>0))return null;const g0=m([...A,...B],i=>M.g(i)),k=(I,f)=>Math.log(m(I,i=>Math.exp(f(i)))),tr=m(A,M.g)-m(B,M.g),se=k(A,M.raw)-k(B,M.raw),tot=Math.log(a/b),L=Math.abs(tot)<1e-9?a:(a-b)/tot,x=[se,tr,tot-se-tr];
+ return{a,b,A,B,len:A.length,tot:a/b-1,pct:x.map(z=>Math.exp(z)-1),abs:x.map(z=>z*L)}}
+function forecast(R,V,h){const{S,M,D,s,phi,ms}=R,n=S.n,r=rng(9),smear=mean(S.v.map((x,i)=>S.ok[i]?x:0))/mean(S.v.map((_,i)=>S.ok[i]?Math.exp(R.fit[i]):0)),hs=Array.from({length:h},(_,k)=>n+k);
+ const sum=(m,lv)=>hs.reduce((x,i)=>x+Math.exp((lv===undefined?m.g(i):lv)+m.raw(i)),0)*smear;const sims=D.map(d=>{let z=gauss(r),t=0;for(const i of hs){z=phi*z+Math.sqrt(1-phi*phi)*gauss(r);t+=Math.exp(d.g(i)+d.raw(i)+s*z/Math.sqrt(R.w[i-R.q.year]||1))}return t*smear});
+ return{y:sum(M),lo:quant(sims,.1),hi:quant(sims,.9),no:V.on?sum(M,M.g(V.on.b.t-1)):null}}
+/* bi li alat to vidio na vrijeme: isti izračun, ali samo s podacima do svakog razdoblja */
+function trunc(S,n){return{...S,n,v:S.v.slice(0,n),ok:S.ok.slice(0,n),why:S.why.slice(0,n),price:S.price.slice(0,n)}}
+function alarmAt(S,m,on,o){const R=detect(trunc(S,m),{...o,B:150,D:80}),V=verdict(R);return BAD.has(V.code)&&V.on&&Math.abs(V.on.b.t-on)<=R.q.knot}
+
+/* jedan proizvod ili ukupno: obične brojke koje sučelje crta */
+function pick(rows,o){const one=o.prod!=null,R=one?rows.filter(r=>r.p===o.prod):rows;let[lo,hi]=o.range;if(one){let f=Infinity;for(const r of R)if(r.v>0&&r.t<f)f=r.t;if(f-lo>28*DAY)lo=f}
+ const mk=u=>series(R,u,{grain:o.grain,range:[lo,hi],stock:o.stock,gap:o.gap,excl:o.excl}),us=o.grain==='month'?['month']:o.unit==='auto'?['week','month']:[o.unit];let r;for(const u of us){r=detect(mk(u),o);if(r.err!=='rijetko')break}return r}
+function analyze(rows,o){const R=pick(rows,o),{S,q}=R,V=verdict(R),x={code:V.code,u:S.u,a:S.a,n:S.n,v:S.v,why:S.why,empty:S.empty,q};if(R.err)return x;
+ const idx=S.v.map((_,i)=>i),lv=m=>i=>Math.exp(m.g(i)+R.ms),L=R.D.map(lv);x.se=idx.map(i=>Math.exp(R.season(i)));x.tr=idx.map(lv(R.M));x.lo=idx.map(i=>quant(L.map(f=>f(i)),.05));x.hi=idx.map(i=>quant(L.map(f=>f(i)),.95));x.out=[...R.out];
+ x.smear=mean(S.v.map((z,i)=>S.ok[i]?z:0))/mean(S.v.map((_,i)=>S.ok[i]?Math.exp(R.fit[i]):0));
+ x.brs=V.rows.map(r=>({t:r.b.t,k:r.b.k,p:r.b.p,date:r.date,before:Math.exp(r.before*q.year)-1,after:Math.exp(r.after*q.year)-1,jump:r.jump,neg:r.neg}));
+ x.slope=V.slope;x.sci=V.sci;x.loss=V.loss;x.lci=V.lci;x.on=V.on?V.on.j:null;x.up=V.up?V.up.j:null;x.mde=R.mde;x.phi=R.phi;x.split=[split(R,false),split(R,true)];x.fc=forecast(R,V,q.win);
+ if(V.on){const b=x.brs[x.on].t,l0=x.tr[b-1];x.ref=l0;x.lost=idx.slice(b).reduce((s,i)=>s+(l0-x.tr[i])*x.se[i]*x.smear,0);const pr=(i,j)=>{const p=S.price.slice(Math.max(0,i),j).filter(z=>z>0);return p.length?mean(p):NaN},p0=pr(b-q.win,b),p1=pr(b,b+q.win);if(p0>0&&p1>0)x.price=[p0,p1]}
+ const Y=new Date(perStart(S.a+S.n-1,S.u)).getUTCFullYear(),mo=Array.from({length:12},()=>[]);if(S.u==='week'){for(let i=S.n-52;i<S.n;i++)mo[new Date(perStart(S.a+i,'week')+3*DAY).getUTCMonth()].push(x.se[i])}else for(let i=S.n-12;i<S.n;i++)mo[(S.a+i)%12].push(x.se[i]);x.months=mo.map(m=>m.length?mean(m):1);return x}
+function alarm(rows,o){const R=pick(rows,o),V=verdict(R);if(R.err||!V.on||!BAD.has(V.code))return null;const on=V.on.b.t,n=R.S.n;for(let m=on+R.q.step;m<=n;m++)if(m-on<=40&&alarmAt(R.S,m,on,o))return{i:m-1,after:m-on};return{i:null}}
+
+/* ---------- čitanje ---------- */
+function numCol(a){const cl=a.map(s=>String(s??'').replace(/[^\d.,\-−()]/g,'').replace('−','-')),dots=cl.filter(s=>s.includes('.')&&!s.includes(',')),coms=cl.filter(s=>s.includes(',')&&!s.includes('.')),both=cl.filter(s=>s.includes('.')&&s.includes(',')),g=c=>new RegExp('^\\(?-?[1-9]\\d{0,2}(\\'+c+'\\d{3})+\\)?$');
+ let dec;if(both.length){const s=both[0];dec=s.lastIndexOf(',')>s.lastIndexOf('.')?',':'.'}else if(coms.length&&!coms.every(s=>g(',').test(s)))dec=',';else if(dots.length&&!dots.every(s=>g('.').test(s)))dec='.';else dec=coms.length?'.':',';
+ return cl.map(s=>{if(!/\d/.test(s))return NaN;const neg=/^\(|^-/.test(s);s=s.replace(/[()\-]/g,'');s=dec===','?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');return(neg?-1:1)*parseFloat(s)})}
+function dateCol(a){const us=a.some(s=>{const m=String(s).trim().match(/^(\d\d?)\/(\d\d?)\/\d{4}/);return m&&+m[2]>12}),mk=(y,m,d)=>m>=1&&m<=12&&d>=1&&d<=31&&y>1990&&y<2100?Date.UTC(y,m-1,d):NaN;
+ return a.map(s=>{s=String(s??'').trim();let m;if(m=s.match(/^(\d{4})-?W(\d\d?)$/i)){const j=Date.UTC(+m[1],0,4);return wkStart(wkOf(j)+ +m[2]-1)}if(m=s.match(/^(\d{4})[-\/.](\d\d?)[-\/.](\d\d?)/))return mk(+m[1],+m[2],+m[3]);if(m=s.match(/^(\d{4})(\d\d)(\d\d)$/))return mk(+m[1],+m[2],+m[3]);
+  if(m=s.match(/^(\d\d?)\.\s*(\d\d?)\.\s*(\d{4})/))return mk(+m[3],+m[2],+m[1]);if(m=s.match(/^(\d\d?)[\/-](\d\d?)[\/-](\d{4})/))return us?mk(+m[3],+m[1],+m[2]):mk(+m[3],+m[2],+m[1]);
+  if(m=s.match(/^(\d{4})[-\/.]?(\d\d)$/))return mk(+m[1],+m[2],1);if(m=s.match(/^(\d\d?)[.\/-]\s*(\d{4})\.?$/))return mk(+m[2],+m[1],1);return NaN})}
+function parseCSV(t){t=t.replace(/^\uFEFF/,'').replace(/^(#.*\r?\n|\s*\r?\n)+/,'');const first=t.split(/\r?\n/)[0]||'',strip=first.replace(/"[^"]*"/g,''),del=[';','\t',','].map(x=>[x,strip.split(x).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"'&&!f)q=true;else if(c===del){row.push(f);f=''}else if(c==='\n'){row.push(f.replace(/\r$/,''));rows.push(row);row=[];f=''}else f+=c}
+ if(f||row.length){row.push(f.replace(/\r$/,''));rows.push(row)}const R=rows.filter(x=>x.some(y=>y.trim()));if(!R.length)return{head:[],rows:[]};
+ const isHead=!R[0].some(x=>!isNaN(dateCol([x])[0]));return{head:isHead?R[0].map(x=>x.trim()):R[0].map((_,i)=>'Stupac '+(i+1)),rows:isHead?R.slice(1):R}}
+function guess(head){const H=head.map(x=>x.toLowerCase()),find=(...rs)=>{for(const r of rs){const i=H.findIndex(x=>r.test(x));if(i>=0)return i}return-1};
+ return{date:find(/^created at$/,/datum|^dan$|date|created|tjedan|week|mjesec|month|^day$/),val:find(/^(količina|kolicina|komada|kom|qty|quantity|units)$/,/količin|kolicin|prodano|komad|quantity|units|sold/,/^subtotal$/,/net sales|total sales|prodaja|promet|revenue|prihod/,/iznos|ukupno|^total$|order total|value|vrijednost|amount|sales/),
+  prod:find(/^(proizvod|artikl|kategorija|product|category|naziv)$/,/kategorij|category/,/proizvod|artikl|product|lineitem name|item name|^sku$/),stock:find(/zalih|stock|inventory|stanje/),price:find(/^(cijena|price|mpc)$/,/cijena|price/),id:find(/^name$/,/order.?(id|number|no\b)|broj narud|narudžba|narudzba|transaction.?id/)}}
+function toRows(raw,m){const n=raw.length,D=dateCol(raw.map(r=>r[m.date])),V=m.val>=0?numCol(raw.map(r=>r[m.val])):raw.map(()=>1),P=m.price>=0?numCol(raw.map(r=>r[m.price])):null,S=m.stock>=0?numCol(raw.map(r=>r[m.stock])):null,seen=new Set(),out=[];let bad=0,dup=0;
+ for(let i=0;i<n;i++){if(isNaN(D[i])){bad++;continue}if(m.id>=0&&m.prod<0){const id=raw[i][m.id];if(id&&seen.has(id)){dup++;continue}if(id)seen.add(id)}if(isNaN(V[i])){bad++;continue}
+  const o={t:D[i],v:V[i]};if(m.prod>=0)o.p=(raw[i][m.prod]||'').trim()||'(bez naziva)';if(P&&P[i]>0)o.c=P[i];if(S&&S[i]>=0)o.s=S[i];out.push(o)}return{out,bad,dup}}
+
+/* ---------- izmišljeni primjer ---------- */
+function sampleRows(){const r=rng(2026),end=wkOf(Date.UTC(2026,11,27)),n=156,out=[],bump=(p,c,w)=>{let d=Math.abs(p-c);d=Math.min(d,1-d);return Math.exp(-(d*d)/(2*w*w))};
+ const P=[['Aparati za kavu',60,p=>.75*bump(p,.95,.06)-.1*bump(p,.55,.1),(i)=>.0012*i-(i>120?.0155*(i-120):0),79,i=>i>=121?84:79],
+  ['Ventilatori',38,p=>-.7+2.3*bump(p,.52,.1),()=>0,45,()=>45],['Putni ruksaci',52,p=>.75*bump(p,.5,.1)+.35*bump(p,.95,.04),i=>i>=96?-.34:0,59,()=>59],
+  ['Stolne svjetiljke',44,p=>.35*bump(p,.9,.13),i=>.0042*i,35,()=>35],['Posteljina',70,p=>.22*bump(p,.05,.07)+.25*bump(p,.92,.05),()=>0,49,()=>49],['Električne grijalice',34,p=>-.6+2*bump(p,.98,.12),i=>.001*i,69,()=>69]];
+ for(const[name,b,se,tr,,pr]of P){let e=0;for(let i=0;i<n;i++){const k=end-n+1+i,p=phase(k,'week');e=.25*e+.1*gauss(r);const bf=seasonRow(k,'week',0,[0])[0],mu=b*Math.exp(se(p)+tr(i)+e+.38*bf),so=name==='Posteljina'&&i>=70&&i<=72;
+   out.push({t:wkStart(k),v:so?Math.round(mu*.12):Math.max(0,Math.round(mu+Math.sqrt(mu)*gauss(r))),p:name,s:so?0:Math.round(60+90*r()),c:pr(i)})}}return out}
+
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=(x,d=0)=>new Intl.NumberFormat('hr-HR',{maximumFractionDigits:d,minimumFractionDigits:d,useGrouping:'always'}).format(Math.abs(x)<.5*10**-d?0:x).replace('-','−');
+const pct=x=>nf(Math.abs(x)*100)+' %',spc=x=>(Math.round(x*100)>0?'+':'')+nf(x*100)+' %',val=x=>nf(x,Math.abs(x)<10&&x%1?1:0)+' '+st.cur,sv=x=>(Math.round(x)>0?'+':'')+nf(x)+' '+st.cur;
+const GEN='siječnja veljače ožujka travnja svibnja lipnja srpnja kolovoza rujna listopada studenoga prosinca'.split(' '),NOM='siječanj veljača ožujak travanj svibanj lipanj srpanj kolovoz rujan listopad studeni prosinac'.split(' '),SH='sij velj ožu tra svi lip srp kol ruj lis stu pro'.split(' ');
+const day=t=>{const d=new Date(t);return`${d.getUTCDate()}. ${GEN[d.getUTCMonth()]} ${d.getUTCFullYear()}.`},gen=(X,i)=>{const t=perStart(X.a+i,X.u);if(X.u==='week')return day(t);const d=new Date(t);return`${GEN[d.getUTCMonth()]} ${d.getUTCFullYear()}.`};
+const plur=(n,a,b,c)=>{const x=n%10,y=n%100;return`${nf(n)} ${x===1&&y!==11?a:x>=2&&x<=4&&(y<12||y>14)?b:c}`},per=(X,n)=>X.u==='week'?plur(n,'tjedan','tjedna','tjedana'):plur(n,'mjesec','mjeseca','mjeseci'),adj=(X,w)=>X.u==='week'?w+'ih 8 tjedana':(w==='sljedeć'?'sljedeća':w+'a')+' 3 mjeseca',nom=(X,i)=>{if(X.u==='week')return gen(X,i);const d=new Date(perStart(X.a+i,X.u));return`${NOM[d.getUTCMonth()]} ${d.getUTCFullYear()}.`},upTo=(X,i)=>X.u==='week'?day(perStart(X.a+i+1,'week')-DAY):gen(X,i);
+const KEY='detektor-potraznje-v1',st={unit:'auto',alpha:'0.05',gap:'0',cur:'kom.'};
+let data=sampleRows(),isSample=true,meta=null,prod='Aparati za kavu',excl=[],X=null,AL,cmp=0,csv=null,scan=new Map(),dataNote='';
+
+/* izračun u pozadini, da stranica ne zastane */
+let src=null;try{src=URL.createObjectURL(new Blob([$('eng').textContent+`;let d;onmessage=e=>{const m=e.data;if(m.rows){d=m.rows;return}try{postMessage({id:m.id,r:self.F[m.f](d,m.o)})}catch(x){postMessage({id:m.id,e:String(x)})}};self.F={analyze,alarm}`],{type:'text/javascript'}))}catch{}
+function lane(){let w=null,cb=new Map(),id=0;const kill=()=>{w?.terminate();w=null;cb.clear()},local=(f,o)=>new Promise((ok,no)=>setTimeout(()=>{try{ok({analyze,alarm}[f](data,o))}catch(e){no(e)}},20));
+ return{kill,run(f,o){if(!src)return local(f,o);if(!w){try{w=new Worker(src);w.onmessage=e=>{const c=cb.get(e.data.id);cb.delete(e.data.id);c&&(e.data.e?c[1](e.data.e):c[0](e.data.r))};w.onerror=()=>{const all=[...cb.values()];src=null;kill();all.forEach(c=>c[2]())};w.postMessage({rows:data})}catch{src=null;return local(f,o)}}
+  return new Promise((ok,no)=>{cb.set(++id,[ok,no,()=>local(f,o).then(ok,no)]);w.postMessage({id,f,o})})}}}
+const A=lane(),B=lane();
+function info(){let lo=Infinity,hi=-Infinity;const V=new Map();let stock=false;for(const r of data){if(r.t<lo)lo=r.t;if(r.t>hi)hi=r.t;if(r.p!=null)V.set(r.p,(V.get(r.p)||0)+r.v);if(r.s>=0)stock=true}
+ meta={range:[lo,hi],grain:grain(data),prods:[...V].sort((a,b)=>b[1]-a[1]).map(x=>x[0]),stock};
+ $('prod').innerHTML=`<option value="">${meta.prods.length?'Ukupna prodaja':'Cijeli skup podataka'}</option>`+meta.prods.slice(0,300).map((p,i)=>`<option value="${i}">${esc(p)}</option>`).join('');$('prod').hidden=!meta.prods.length;if(prod!=null&&!meta.prods.includes(prod))prod=null}
+const opt=(p,al)=>({prod:p,range:meta.range,grain:meta.grain,stock:meta.stock&&(p!=null||!meta.prods.length),gap:st.gap==='1',excl:excl.map(e=>[e[0],e[1]]),unit:st.unit,alpha:al??+st.alpha});
+let turn=0;
+async function calc(rescan=true){const my=++turn;A.kill();document.body.classList.add('busy');$('prod').value=prod==null?'':meta.prods.indexOf(prod);AL=undefined;
+ try{const r=await A.run('analyze',opt(prod));if(my!==turn)return;X=r;document.body.classList.remove('busy');show();
+  if(rescan)scanAll();if(X.on!=null&&BAD.has(X.code)){const a=await A.run('alarm',opt(prod));if(my!==turn)return;AL=a;facts();draw()}}
+ catch(e){if(my!==turn)return;document.body.classList.remove('busy');$('verdict').textContent='Izračun nije uspio';$('why').textContent='Provjeri jesu li stupci s datumom i prodajom ispravno odabrani.';console.error(e)}}
+let sturn=0;async function scanAll(){const my=++sturn;B.kill();scan=new Map();const L=meta.prods.slice(0,30);$('prS').hidden=L.length<2;if(L.length<2)return;products(true);
+ for(const p of L){let r;try{r=await B.run('analyze',{...opt(p,.01),B:200,D:80})}catch{r={code:'greška'}}if(my!==sturn)return;scan.set(p,r);products(scan.size<L.length)}}
+
+function head(x,name){const d=x.on!=null?gen(x,x.brs[x.on].t):'',L=x.loss!=null?pct(x.loss):'',fall=x.split?.[0]?.tot<-.05,u=x.up!=null?gen(x,x.brs[x.up].t):'';
+ return{slabi:`Potražnja pada od ${d} i sada je niža za ${L}`,palo:`Potražnja je niža za ${L} nego prije ${d}`,pada:`Potražnja polako pada kroz cijelo razdoblje, oko ${pct(x.slope)} godišnje`,'pada-sporije':'Potražnja i dalje pada, ali sporije nego prije',stalo:`Rast potražnje stao je oko ${d}`,usporava:`Potražnja raste sporije nego prije ${d}`,moguce:`Moguće slabljenje od ${d}, ali još nije potvrđeno`,davno:'Nema novog slabljenja potražnje',oporavak:`Potražnja je krenula nabolje oko ${u}`,raste:`Potražnja raste, oko ${pct(x.slope)} godišnje`,stabilno:fall?'Prodaja pada zbog sezone, a potražnja je stabilna':'Nema znakova slabljenja potražnje',kratko:'Premalo povijesti za razdvajanje sezone od pada',rijetko:'Prodaja je prerijetka za pouzdan zaključak'}[x.code]}
+function reason(x){if(x.code==='kratko')return`Podaci pokrivaju ${per(x,x.n)}. Potrebno je najmanje 18 mjeseci, a najbolje tri godine, jer alat mora vidjeti istu sezonu više puta.`;if(x.code==='rijetko')return x.u==='week'?'Previše je tjedana bez prodaje. U postavkama odaberi prikaz po mjesecu ili analiziraj cijelu kategoriju.':'Previše je mjeseci bez prodaje. Analiziraj cijelu kategoriju umjesto jednog proizvoda.';
+ const s=x.split[0],o=[],bad=BAD.has(x.code);if(s&&bad&&s.tot>.05)o.push(`U ${adj(x,'zadnj')} prodaja je porasla za ${pct(s.tot)}, ali rast nosi sezona.`);else if(s&&s.tot<-.05)o.push(`U ${adj(x,'zadnj')} prodaja je pala za ${pct(s.tot)} u odnosu na ${adj(x,'prethodn')}. Sama sezona objašnjava promjenu od ${spc(s.pct[0])}.`);
+ if(x.lci&&bad)o.push(`Procjena pada je između ${pct(x.lci[1])} i ${pct(x.lci[0])}.`);
+ if(x.code==='palo')o.push('Zasad se ne može pouzdano reći nastavlja li se pad ili se potražnja ustalila.');
+ if(x.code==='davno')o.push(`Razina je još od ${gen(x,x.brs[x.on].t)} niža za ${pct(x.loss)}, ali se u zadnjih godinu dana ne vidi novi pad.`);
+ if(x.code==='moguce'||x.code==='stalo')o.push('Pad u odnosu na prijašnju razinu još nije pouzdano potvrđen. Provjeri ponovno kad dodaš nekoliko novih razdoblja.');
+ if(['stabilno','raste','davno','oporavak'].includes(x.code))o.push(`Pad u ${adj(x,'zadnj')} trebao bi biti oko ${pct(x.mde)} ili veći da ga alat pouzdano prepozna.`);
+ if(x.price&&bad&&Math.abs(x.price[1]/x.price[0]-1)>.02)o.push(`Oko istog datuma prosječna cijena ${x.price[1]>x.price[0]?'porasla':'pala'} je s ${nf(x.price[0],2)} na ${nf(x.price[1],2)} €. To može biti jedan od razloga, ali nije dokaz.`);
+ return o.join(' ')}
+function show(){const ok=!!x_ok();$('verdict').textContent=head(X);$('why').textContent=reason(X);$('src').textContent=isSample?'Primjer s izmišljenim podacima: šest kategorija kroz tri godine. Učitaj svoju prodaju za stvaran rezultat.':`${prod??(meta.prods.length?'Ukupna prodaja':'Tvoji podaci')}, ${per(X,X.n)} do ${upTo(X,X.n-1)}`;
+ $('more').hidden=!ok;$('c2').closest('section').hidden=!ok;$('note').className='note';$('note').textContent=dataNote+excluded();
+ if(ok){facts();splitV();months();breaks()}products(scan.size<Math.min(30,meta.prods.length));
+ const on=ok&&X.on!=null;$('s2').textContent=ok?`${X.u==='week'?'Tjedna':'Mjesečna'} prodaja nakon što se ukloni utjecaj doba godine.${on?' Okomita crta je procijenjeni početak, a sivo polje mogući raspon datuma.':''}`:'';
+ $('k2').innerHTML='<span><i class="d" style="background:var(--grey)"></i>Prodaja bez sezone</span><span><i style="background:var(--acc)"></i>Potražnja (trend)</span><span><i class="a" style="background:var(--acc)"></i>Raspon procjene</span>';
+ $('s1').textContent=on?'Plava crta je očekivana prodaja da je potražnja ostala na razini prije loma.':ok?'Plava crta je očekivana prodaja za to doba godine.':'Prodaja po razdoblju, bez izračuna sezone.';
+ $('k1').innerHTML='<span><i style="background:var(--ink)"></i>Stvarna prodaja</span>'+(ok?'<span><i style="background:var(--blue)"></i>Očekivano</span>':'');draw()}
+const x_ok=()=>X&&X.tr;
+function excluded(){const c={};X.why.forEach(w=>w&&(c[w]=(c[w]||0)+1));const p=Object.entries(c).map(([k,n])=>`${per(X,n)} (${k})`);let s=p.length?` Izvan izračuna: ${p.join(', ')}.`:'';if(X.out?.length)s+=` Jednokratni skokovi koje alat zanemaruje: ${X.out.map(i=>nom(X,i)).join(', ')}`;if(X.empty&&st.gap==='0')s+=` Bez redaka: ${per(X,X.empty)}, računato kao nula prodaje.`;if(meta.stock&&prod==null&&meta.prods.length)s+=' Zaliha se uzima u obzir samo kad odabereš pojedini proizvod.';return s}
+function facts(){const f=[];if(BAD.has(X.code)&&X.on!=null){const b=X.brs[X.on];f.push([b.date[0]===b.date[1]?nom(X,b.t):`${nom(X,b.date[0])} – ${nom(X,b.date[1])}`,'mogući raspon početka']);f.push([`oko ${val(Math.round(X.lost))}`,'manje prodano od tada']);
+  f.push([AL===undefined?'Računam…':AL&&AL.i!=null?`${per(X,AL.after)} kasnije`:'Tek sada',AL&&AL.i!=null?`alat bi prvi put upozorio, s podacima do ${upTo(X,AL.i)}`:'bi alat prvi put upozorio na pad'])}
+ if(X.fc){f.push([`${nf(X.fc.lo)} – ${nf(X.fc.hi)} ${st.cur}`,`očekivano u ${adj(X,'sljedeć')} ako se trend nastavi${X.fc.no&&BAD.has(X.code)?`, umjesto oko ${nf(X.fc.no)}`:''}`])}
+ $('facts').innerHTML=f.map(([a,b])=>`<div><b style="${a.length>18?'font-size:18px':''}">${esc(a)}</b><span>${esc(b)}</span></div>`).join('')}
+function splitV(){$('cmp0').textContent=X.u==='week'?'Prema prethodnih 8 tjedana':'Prema prethodna 3 mjeseca';$('cmp1').textContent='Prema istom razdoblju lani';[0,1].forEach(i=>$('cmp'+i).setAttribute('aria-pressed',cmp===i));const s=X.split[cmp];if(!s){$('spT').textContent='U jednom od razdoblja nema dovoljno podataka za usporedbu.';$('rows').innerHTML='';return}
+ $('spT').textContent=`Prosječna ${X.u==='week'?'tjedna':'mjesečna'} prodaja promijenila se s ${val(Math.round(s.b))} na ${val(Math.round(s.a))}.`.replace('..','.');const m=Math.max(...s.abs.map(Math.abs),Math.abs(s.a-s.b))||1;
+ $('rows').innerHTML=[['Sezona',s.pct[0],s.abs[0],'--blue'],['Potražnja bez sezone',s.pct[1],s.abs[1],'--acc'],['Ostalo',s.pct[2],s.abs[2],'--grey'],['Ukupna promjena',s.tot,s.a-s.b,'--ink']].map(([l,p,a,c])=>`<div><span>${l}</span><span class="t"><i style="background:var(${c});width:${Math.abs(a)/m*50}%;${a<0?'right':'left'}:50%"></i></span><em>${spc(p)}</em><em>${sv(a)}</em></div>`).join('')}
+function months(){const m=X.months,h=Math.max(...m),i=m.indexOf(h),j=m.indexOf(Math.min(...m));$('moT').textContent=`100 je prosječan mjesec. Najjači mjesec je ${NOM[i]} (${nf(h*100)}), a najslabiji ${NOM[j]} (${nf(m[j]*100)}).`;$('mon').innerHTML=m.map((x,k)=>`<div><div class="c" title="${NOM[k]}: ${nf(x*100)}"><i style="height:${x/h*82}%"></i><b style="bottom:${x/h*82+1}%">${nf(x*100)}</b></div>${SH[k]}</div>`).join('')}
+const tbl=(id,H,R)=>$(id).innerHTML=`<thead><tr>${H.map(h=>`<th${h[1]?' class="r"':''}>${h[0]}</th>`).join('')}</tr></thead><tbody>${R.map(r=>`<tr${r.sel?' class="sel"':''}>${r.map((c,i)=>`<td data-l="${H[i][0]}"${H[i][1]?' class="r"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+function breaks(){$('brS').hidden=!X.brs.length;const y=x=>Math.abs(x)<.005?'ravno':x>5?'više od +500 %':spc(x);tbl('brT',[['Početak'],['Mogući raspon'],['Vrsta'],['Smjer prije, godišnje',1],['Smjer poslije, godišnje',1]],X.brs.map(b=>[nom(X,b.t),b.date[0]===b.date[1]?nom(X,b.t):`${nom(X,b.date[0])} – ${nom(X,b.date[1])}`,b.k==='s'?`Nagla promjena ${spc(b.jump)}`:'Promjena smjera',y(b.before),y(b.after)]))}
+const LAB={slabi:'Pada',palo:'Niža razina',pada:'Polako pada','pada-sporije':'Pada sporije',stalo:'Rast stao',usporava:'Raste sporije',moguce:'Moguće slabljenje',davno:'Stabilna, niža nego prije',oporavak:'Oporavak',raste:'Raste',stabilno:'Stabilna',kratko:'Premalo povijesti',rijetko:'Prerijetka prodaja'};
+function products(busy){if(meta.prods.length<2)return;const L=[...scan].map(([p,x])=>({p,x,bad:BAD.has(x.code)})).sort((a,b)=>b.bad-a.bad||(a.x.loss??a.x.slope??9)-(b.x.loss??b.x.slope??9));
+ const nb=L.filter(l=>l.bad).length,m=meta.prods.length;$('prN').textContent=busy?`Provjeravam ${Math.min(scan.size+1,30)} od ${Math.min(m,30)}…`:`Potražnja slabi kod ${nb} od ${L.length}. ${m>30?'Provjereno je 30 najprodavanijih. ':''}Ovdje vrijedi stroži prag od 1 %, jer se provjerava više proizvoda odjednom.`;
+ tbl('prT',[['Proizvod'],['Prodaja prema lani',1],['Potražnja'],['Od kada'],['Promjena',1]],L.map(({p,x,bad})=>{const r=[`<button type="button" data-p="${meta.prods.indexOf(p)}">${esc(p)}</button>`,x.split?.[1]?spc(x.split[1].tot):'–',`<span class="st ${bad?'bad':['raste','oporavak','usporava'].includes(x.code)?'up':''}">${LAB[x.code]||'Nije izračunato'}</span>`,(bad||x.code==='davno')&&x.on!=null?nom(x,x.brs[x.on].t):'–',(bad||x.code==='davno')&&x.loss!=null?spc(x.loss):x.code==='pada'||x.code==='raste'?spc(x.slope)+' godišnje':'–'];r.sel=p===prod;return r}))}
+
+/* grafikoni */
+const nice=m=>{const p=10**Math.floor(Math.log10(m||1)),s=[.25,.5,1,2,2.5,5,10].find(k=>k*p*4>=m)*p;return s};
+function chart(svg,tip,H,Y,layers,tipf){const W=svg.clientWidth;if(!W)return;const n=X.n,l=46,r=10,t=14,b=26,x=i=>l+(W-l-r)*(i+.5)/n,s=nice(Y),mx=Math.ceil(Y/s)*s,y=v=>H-b-(H-t-b)*Math.min(v,mx)/mx;let g='';
+ for(let v=0;v<=mx+1e-9;v+=s)g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end">${nf(v,s%1?1:0)}</text>`;
+ const stepM=X.n*(X.u==='week'?.23:1)/(W/70)>5?6:3;for(let k=moOf(perStart(X.a,X.u)),e=moOf(perStart(X.a+n-1,X.u));k<=e;k++){if(k%stepM)continue;const i=X.u==='week'?(moStart(k)/DAY+3)/7-X.a-.5:k-X.a;if(i<0||x(i)>W-24)continue;const d=k%12;g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle"${d?'':' class="b"'}>${d?SH[d]:Math.floor(k/12)}</text>`}
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g+layers(x,y,W,H-b,t)+`<line class="cur" y1="${t}" y2="${H-b}" stroke="var(--ink)" stroke-opacity=".6" visibility="hidden"/>`;const c=svg.querySelector('.cur');
+ svg.onpointermove=svg.onpointerdown=e=>{const px=e.clientX-svg.getBoundingClientRect().left,i=clamp(Math.floor((px-l)/(W-l-r)*n),0,n-1);c.setAttribute('x1',x(i));c.setAttribute('x2',x(i));c.setAttribute('visibility','visible');tip.hidden=false;tip.innerHTML=tipf(i);tip.style.left=(x(i)>W/2?x(i)-212:x(i)+12)+'px'};
+ svg.onpointerleave=()=>{tip.hidden=true;c.setAttribute('visibility','hidden')}}
+const path=(I,x,y,f)=>{let d='',pen=false;for(const i of I){const v=f(i);if(v==null||!isFinite(v)){pen=false;continue}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true}return d};
+function draw(){if(!X)return;const I=Array.from({length:X.n},(_,i)=>i),ok=x_ok(),on=ok&&X.on!=null?X.brs[X.on]:null,exp=i=>(on&&i>=on.t?X.ref:X.tr[i])*X.se[i]*X.smear,bad=i=>X.why[i]||X.out?.includes(i);
+ const ti=i=>`<b>${X.u==='week'?'Tjedan od ':''}${nom(X,i)}</b>`,note=i=>X.why[i]?`<br>Izvan izračuna: ${X.why[i]}`:X.out?.includes(i)?'<br>Jednokratni skok':'';
+ chart($('c1'),$('tip1'),230,Math.max(...X.v,...(ok?I.map(exp):[0])),(x,y,W,yb,t)=>(ok?`<path d="${path(I,x,y,exp)}" fill="none" stroke="var(--blue)" stroke-width="2"/>`:'')+(on?`<line x1="${x(on.t-.5)}" x2="${x(on.t-.5)}" y1="${t}" y2="${yb}" stroke="var(--mut)" stroke-dasharray="4 4"/>`:'')+`<path d="${path(I,x,y,i=>X.v[i])}" fill="none" stroke="var(--ink)" stroke-width="1.75" stroke-linejoin="round"/>`,i=>ti(i)+`Prodaja: ${val(Math.round(X.v[i]))}`+(ok?`<br>Očekivano: ${val(Math.round(exp(i)))}`:'')+note(i));
+ if(!ok)return;const de=i=>X.v[i]/X.se[i],cap=quant(I.filter(i=>!bad(i)).map(de),.995);
+ chart($('c2'),$('tip2'),270,Math.max(cap,...X.hi.map(h=>Math.min(h,cap*1.2)))*X.smear**0,(x,y,W,yb,t)=>{let g='';if(on){const a=x(on.date[0]-.5),b=x(on.date[1]-.5);g+=`<rect x="${a}" y="${t}" width="${Math.max(2,b-a)}" height="${yb-t}" fill="var(--grey)" opacity=".22"/>`}
+  g+=`<path d="${path(I,x,y,i=>X.hi[i])}${path([...I].reverse(),x,y,i=>X.lo[i]).replace('M','L')}Z" fill="var(--acc)" opacity=".2"/>`+I.map(i=>X.why[i]==='nema podataka'?'':`<circle cx="${x(i).toFixed(1)}" cy="${y(de(i)).toFixed(1)}" r="${X.n>120?2.2:3}" ${bad(i)?'fill="none" stroke="var(--grey)"':'fill="var(--grey)"'}/>`).join('')+`<path d="${path(I,x,y,i=>X.tr[i])}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>`;
+  const lab=(i,s,yy)=>{const px=x(i-.5),end=px>W/2;return`<line x1="${px}" x2="${px}" y1="${yy-6}" y2="${yb}" stroke="var(--ink)" stroke-width="1.5"/><text class="b" x="${px+(end?-8:8)}" y="${yy+5}" text-anchor="${end?'end':'start'}">${s}</text>`};
+  if(on)g+=lab(on.t,'Lom',t+6);if(on&&AL&&AL.i!=null)g+=lab(AL.i+1,'Prvo upozorenje',yb-26);return g},i=>ti(i)+`Bez sezone: ${val(Math.round(de(i)))}<br>Trend: ${val(Math.round(X.tr[i]))}<br>Sezona: ${spc(X.se[i]-1)}`+note(i))}
+
+/* učitavanje */
+const fail=t=>{$('note').className='note err';$('note').textContent=t};
+const COL=[['date','Datum'],['val','Prodaja (količina ili iznos)'],['prod','Proizvod ili kategorija'],['stock','Zaliha'],['price','Cijena'],['id','Broj narudžbe']];
+function load(t){const c=parseCSV(t);if(c.rows.length<3)return fail('U podacima nema dovoljno redaka. Potrebni su datum i prodaja.');const g=guess(c.head);if(g.date<0)g.date=c.head.findIndex((_,i)=>{const d=dateCol(c.rows.slice(0,20).map(r=>r[i]));return d.filter(x=>!isNaN(x)).length>d.length*.8});if(g.val<0)g.val=c.head.findIndex((_,i)=>i!==g.date&&i!==g.id&&numCol(c.rows.slice(0,20).map(r=>r[i])).filter(x=>!isNaN(x)).length>15*Math.min(1,c.rows.length/20));
+ csv={...c,m:g};$('map').hidden=$('sample').hidden=false;$('mapF').innerHTML=COL.map(([k,l])=>`<div class="f"><label for="m_${k}">${l}</label><select id="m_${k}">${k==='date'?'':`<option value="-1">${k==='val'?'Broji retke (narudžbe)':'Nema'}</option>`}${c.head.map((h,i)=>`<option value="${i}">${esc(h||'Stupac '+(i+1))}</option>`).join('')}</select></div>`).join('');
+ for(const[k]of COL){const e=$('m_'+k);e.value=g[k];e.onchange=()=>{csv.m[k]=+e.value;apply()}}
+ const h=(c.head[g.val]||'').toLowerCase();csv.cur=g.val<0?'nar.':/koli|kom|qty|quant|unit|prodano|sold/.test(h)?'kom.':/iznos|total|ukup|€|eur|revenue|prihod|promet|sales|vrijed|value|amount/.test(h)?'€':st.cur;apply()}
+function apply(){if(csv.m.date<0)return fail('Odaberi stupac s datumom.');const{out,bad,dup}=toRows(csv.rows,csv.m);if(out.length<3)return fail('U odabranim stupcima ne prepoznajem datum ili prodaju. Odaberi druge stupce.');
+ if(csv.cur){st.cur=csv.cur;$('cur').value=st.cur;csv.cur=null;excl=[];exL()}data=out;isSample=false;$('sample').hidden=false;prod=null;A.kill();B.kill();info();dataNote=`Učitani redci: ${nf(out.length)}, od ${day(meta.range[0])} do ${day(meta.range[1])}`+(bad?` Preskočeno bez datuma ili iznosa: ${nf(bad)}.`:'')+(dup?` Ponovljene narudžbe: ${nf(dup)}.`:'')+(meta.grain!=='month'?' Nepotpuno prvo i zadnje razdoblje ne ulaze u izračun.':'');calc()}
+async function file(f){if(!f)return;if(/\.xlsx?$/i.test(f.name))return fail('Ovo je Excel datoteka. Spremi je kao CSV pa učitaj ponovno.');if(f.size>6e7)return fail('Datoteka je veća od 60 MB. Izvezi kraće razdoblje ili zbroj po tjednu.');try{const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder('windows-1250').decode(b)}load(t)}catch(e){console.error(e);fail('Datoteku nije moguće pročitati.')}}
+document.querySelectorAll('.fi').forEach(e=>e.onchange=()=>{file(e.files[0]);e.value=''});$('usePaste').onclick=()=>load($('paste').value);
+const dr=$('drop');for(const x of['dragover','dragenter'])dr.addEventListener(x,e=>{e.preventDefault();dr.classList.add('on')});for(const x of['dragleave','drop'])dr.addEventListener(x,e=>{e.preventDefault();dr.classList.remove('on')});dr.addEventListener('drop',e=>file(e.dataTransfer.files[0]));
+function sample(){data=sampleRows();isSample=true;csv=null;prod='Aparati za kavu';excl=[];exL();st.cur='kom.';$('cur').value='kom.';$('map').hidden=$('sample').hidden=true;dataNote='Učitan je izmišljeni primjer s količinom, cijenom i zalihom po tjednu.';A.kill();B.kill();info()}
+$('sample').onclick=()=>{sample();calc()};
+$('prod').onchange=e=>{prod=e.target.value===''?null:meta.prods[+e.target.value];calc(false)};
+$('prT').onclick=e=>{const b=e.target.closest('[data-p]');if(b){prod=meta.prods[+b.dataset.p];calc(false);scrollTo({top:0})}};
+[0,1].forEach(i=>$('cmp'+i).onclick=()=>{cmp=i;splitV()});
+const hot=window.claude?.hot,save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}hot?.snapshot?.(()=>st)};
+for(const k of['unit','alpha','gap','cur'])$(k).onchange=e=>{st[k]=e.target.value;save();if(k==='cur')show();else calc()};
+function exL(){$('xl').innerHTML=excl.map((e,i)=>`<button type="button" data-x="${i}" aria-label="Vrati razdoblje ${day(e[0])} – ${day(e[1])}">${day(e[0])} – ${day(e[1])} ✕</button>`).join('')}
+$('xadd').onclick=()=>{const a=Date.parse($('x0').value),b=Date.parse($('x1').value);if(isNaN(a)||isNaN(b)||b<a){$('xerr').textContent='Upiši oba datuma, a završni mora biti nakon početnog.';return}$('xerr').textContent='';excl.push([a,b]);$('x0').value=$('x1').value='';exL();calc()};
+$('xl').onclick=e=>{const b=e.target.closest('[data-x]');if(b){excl.splice(+b.dataset.x,1);exL();calc()}};
+$('copy').onclick=async()=>{const t=[`${prod??'Ukupna prodaja'}: ${head(X)}.`,reason(X),isSample?'Izmišljeni primjer.':''].filter(Boolean).join('\n').replace('..','.');try{await navigator.clipboard.writeText(t);$('copy').textContent='Kopirano'}catch{$('copy').textContent='Kopiranje nije uspjelo'}setTimeout(()=>$('copy').textContent='Kopiraj zaključak',1800)};
+let started=false;const boot=d=>{if(started)return;started=true;let o={};try{o=JSON.parse(localStorage.getItem(KEY))||{}}catch{}for(const k of['unit','alpha','gap'])for(const z of[o,d||{}])if([...$(k).options].some(q=>q.value===z[k]))st[k]=z[k];for(const k in st)$(k).value=st[k];sample();calc()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+const ro=new ResizeObserver(()=>draw());ro.observe($('c1'));
+}
+</script></body></html>

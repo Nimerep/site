@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Provjera proizvoda za AI tražilice</title>
+<meta name="description" content="Provjeri koje podatke o proizvodu tražilice i AI asistenti mogu pročitati iz HTML-a i strukturiranih podataka.">
+<link rel="canonical" href="https://www.peremin.com/lab/provjera-proizvoda-za-ai-trazilice/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;650;850&display=swap">
+<style>
+:root{--bg:#0a1013;--ink:#f2f7f4;--mut:#a7b9b4;--line:#2a3d3b;--field:#111a1e;--accent:#a7f878;--red:#ff8a7a;--amb:#ffd479;--wash:#192728;--grey:#5c716d;--onaccent:#101811}
+body{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>div{max-width:1240px;margin:auto}
+.wash{background:var(--wash)}
+h1{font-size:clamp(20px,2.4vw,26px);line-height:1.2;margin:0 0 4px;font-weight:850;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 12px;font-weight:850;letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:18px;line-height:1.3;margin:0 0 6px;font-weight:650}
+p{margin:0 0 12px;max-width:68ch}.mut,small{color:var(--mut);font-size:14px}
+a{color:var(--accent)}
+.top{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-top:28px!important}
+form{display:grid;gap:14px;align-content:start}
+label{display:block;font-size:15px;line-height:1.35}
+input:not([type=file]),select,textarea{display:block;width:100%;height:44px;margin-top:5px;padding:0 10px;font:16px Inter,system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--grey);border-radius:10px}
+textarea{height:210px;padding:10px;font:16px/1.4 ui-monospace,Consolas,monospace;resize:vertical}#robots{height:130px}
+#html.drag{border:2px dashed var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button,.filebtn{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;font:650 15px Inter,system-ui,"Segoe UI",sans-serif;border:1px solid var(--accent);border-radius:10px;background:none;color:var(--accent);cursor:pointer}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}.filebtn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+button.main{background:var(--accent);color:var(--onaccent)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:650}summary::before{content:"+";width:1.2em;flex:none}details[open]>summary::before{content:"−"}
+#verdict{font-size:clamp(30px,4.2vw,48px);line-height:1.05;margin:0 0 14px;font-weight:850;letter-spacing:-.035em;text-wrap:balance;overflow-wrap:anywhere}
+#why{font-size:17px}
+.facts{margin-top:20px;border-top:1px solid var(--grey)}
+.fact{display:grid;grid-template-columns:110px minmax(0,1fr) 92px 92px;gap:4px 14px;padding:9px 0;border-bottom:1px solid var(--line);align-items:start}
+.fact>b{font-weight:650}.fact .v{overflow-wrap:anywhere}.fact.h{color:var(--mut);font-size:14px}
+.y{color:var(--accent)}.n{color:var(--red)}.o{color:var(--mut)}.w{color:var(--amb)}.fact span{font-size:15px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3.5vw,48px);margin-top:20px}
+.chk{padding:14px 0;border-top:1px solid var(--grey)}.chk h4{margin:0 0 4px;font-size:16px;line-height:1.35;font-weight:650;overflow-wrap:anywhere}.chk p{margin:0 0 4px;font-size:15px;overflow-wrap:anywhere}.chk small{display:block}
+.tag{font-weight:650}
+.qs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(28px,5vw,72px);margin-top:16px}
+.q{padding:13px 0;border-top:1px solid var(--line)}.q b{display:block;font-weight:650}.q span{font-size:15px;overflow-wrap:anywhere}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}
+.bot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;padding:11px 0;border-top:1px solid var(--line)}.bot small{display:block}
+.man{padding:0;margin:0;list-style:none}.man small{display:block}.man li{padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end;margin-bottom:18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Consolas,monospace;margin:0 0 14px;padding:14px;background:var(--bg);border-radius:10px;max-height:520px;overflow:auto}
+[hidden]{display:none!important}
+@media(max-width:900px){.top,.split,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fact{grid-template-columns:minmax(0,1fr) 84px 84px}.fact .v{grid-column:1/-1;grid-row:2}.fact.h .v{display:none}.qs{grid-template-columns:minmax(0,1fr)}}
+
+.tools-back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: .35rem; color: #7de8c5; font-weight: 700; text-decoration: none }
+.tools-back:is(:hover, :focus-visible) { text-decoration: underline }
+</style></head><body>
+<header class="band"><div><a class="tools-back" href="/alati/">← Svi alati</a>
+<h1>Provjera proizvoda za AI tražilice</h1>
+<p class="mut" style="margin:0">Što ChatGPT, Google, Copilot, Perplexity i Claude mogu pročitati o tvom proizvodu, a što nedostaje. Kod ostaje u tvom pregledniku.</p></div>
+<div class="top">
+<form id="f">
+<label for="html">Izvorni kod stranice proizvoda<textarea id="html" spellcheck="false" autocomplete="off" placeholder="Zalijepi HTML ili ovdje ispusti datoteku"></textarea></label>
+<small>Otvori stranicu proizvoda, pritisni Ctrl+U (na Macu ⌥⌘U), označi sve, kopiraj i zalijepi. Ne uzimaj kod iz alata za razvoj: on prikazuje stranicu nakon JavaScripta.</small>
+<div class="row"><label class="filebtn">Učitaj datoteku<input type="file" id="file" accept=".html,.htm,.txt,text/html"></label><button type="button" id="clear">Isprazni</button><button type="button" id="sample">Primjer</button></div>
+<label for="cat">Vrsta proizvoda<select id="cat"><option value="gen">Općenito</option><option value="wear">Odjeća i obuća</option><option value="tech">Elektronika i uređaji</option><option value="cosm">Kozmetika</option><option value="food">Hrana i dodaci prehrani</option><option value="home">Namještaj i dom</option></select></label>
+<label for="url">Adresa stranice (neobavezno)<input id="url" type="text" inputmode="url" spellcheck="false" autocomplete="off"></label>
+<details id="d1"><summary>Dodaj robots.txt</summary><label for="robots">Sadržaj s adrese tvojshop.hr/robots.txt<textarea id="robots" spellcheck="false" autocomplete="off"></textarea></label></details>
+</form>
+<div><div aria-live="polite"><p id="verdict"></p><p id="why"></p><p class="mut" id="isample">Prikazan je izmišljeni primjer. Zalijepi svoj kod za pravu provjeru.</p></div>
+<div class="facts" id="facts"></div></div>
+</div></header>
+
+<main id="res">
+<section class="band wash"><div><h2 id="fixh"></h2><p>Zahtjevi i preporuke dolaze iz službene dokumentacije. Procjena alata je zaključak o tome što kupcu treba, a ne pravilo neke tražilice.</p>
+<div class="cols"><div><h3>Traži dokumentacija</h3><div id="c-u"></div></div><div><h3>Preporučuje dokumentacija</h3><div id="c-p"></div></div><div><h3>Procjena alata</h3><div id="c-j"></div></div></div>
+<details id="d2" style="margin-top:18px"><summary id="oks"></summary><div class="qs" id="oklist"></div></details></div></section>
+
+<section class="band"><div><h2 id="qh"></h2><p>Alat traži odgovor u tekstu stranice i pokazuje rečenicu koju je našao. Pročitaj je, jer prepoznaje riječi, a ne smisao.</p><div class="qs" id="qs"></div></div></section>
+
+<section class="band wash"><div class="split"><div><h2>Tko smije čitati stranicu</h2><p id="botp"></p><div id="bots"></div></div>
+<div><h2>Provjeri i ovo ručno</h2><p>Ovo se ne vidi iz izvornog koda.</p><ul class="man" id="man"></ul></div></div></section>
+
+<section class="band"><div><h2>Dopuni podatke i kopiraj</h2><p id="genp"></p><div class="split"><div>
+<div class="two" id="gen">
+<label for="g-brand">Brend<input id="g-brand"></label>
+<label for="g-gtin">GTIN ili EAN<input id="g-gtin" inputmode="numeric"></label>
+<label for="g-mpn">Oznaka proizvođača (MPN)<input id="g-mpn"></label>
+<label for="g-price">Cijena, €<input id="g-price" inputmode="decimal"></label>
+<label for="g-av">Dostupnost<select id="g-av"><option value="">Bez promjene</option><option value="InStock">Na zalihi</option><option value="OutOfStock">Nema na zalihi</option><option value="PreOrder">Prednarudžba</option><option value="BackOrder">Po narudžbi</option></select></label>
+<label for="g-con">Stanje<select id="g-con"><option value="">Bez promjene</option><option value="NewCondition">Novo</option><option value="RefurbishedCondition">Obnovljeno</option><option value="UsedCondition">Rabljeno</option></select></label>
+<label for="g-ship">Dostava u Hrvatsku, €<input id="g-ship" inputmode="decimal"></label>
+<label for="g-hand">Dana za pripremu, npr. 0-1<input id="g-hand"></label>
+<label for="g-tran">Dana u prijevozu, npr. 1-3<input id="g-tran"></label>
+<label for="g-ret">Rok za povrat, dana<input id="g-ret" inputmode="numeric"></label>
+<label for="g-fee">Trošak povrata<select id="g-fee"><option value="">Nije navedeno</option><option value="ReturnFeesCustomerResponsibility">Plaća kupac</option><option value="FreeReturn">Besplatan</option></select></label></div>
+<p id="gerr" class="n" role="alert"></p>
+<h3>Popis zadataka</h3><pre id="tasks"></pre><button type="button" class="main" id="copyt">Kopiraj zadatke</button> <span id="okt" role="status"></span></div>
+<div><h3>JSON-LD za proizvod</h3><pre id="ld"></pre><button type="button" class="main" id="copyl">Kopiraj JSON-LD</button> <span id="okl" role="status"></span></div></div></div></section>
+</main>
+
+<section class="band wash"><div><h2>Kako čitati rezultat</h2><div class="split"><div>
+<p>Potpuni podaci pomažu AI asistentu da točno opiše proizvod, ali ne jamče da će ga preporučiti. Google izričito navodi da strukturirani podaci nisu uvjet za prikaz u njegovim AI rezultatima. Ovdje označeni zahtjevi za njih vrijede za Googleov prikaz proizvoda u trgovini.</p>
+<p>OpenAI navodi da ChatGPT za proizvode koristi strukturirane podatke trgovaca i trećih strana, poput cijene i opisa. Ne objavljuje koliko pritom vrijede oznake na samoj stranici.</p></div>
+<div><p>Alat čita samo kod koji zalijepiš. Ne vidi HTTP zaglavlja, vatrozid, feed ni podatke koje JavaScript doda kasnije. Prepoznaje hrvatski i engleski tekst.</p>
+<p>Dokumentacija je pregledana 31. 12. 2026. Pravila se brzo mijenjaju, pa prije većih zahvata otvori poveznicu uz nalaz.</p><p id="srcs" class="mut"></p></div></div></div></section>
+<script>
+{
+/*CORE*/
+const SRC={
+gml:['Google: podaci za trgovce','https://developers.google.com/search/docs/appearance/structured-data/merchant-listing'],
+gai:['Google: AI rezultati','https://developers.google.com/search/docs/fundamentals/ai-optimization-guide'],
+grob:['Google: robots oznake','https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag'],
+gmc:['Google Merchant Center: specifikacija','https://support.google.com/merchants/answer/7052112'],
+oai:['OpenAI: botovi','https://developers.openai.com/api/docs/bots'],
+oaf:['OpenAI: podaci o proizvodima','https://developers.openai.com/commerce/specs/file-upload/products'],
+oah:['OpenAI: kupnja u ChatGPT-u','https://help.openai.com/en/articles/11128490'],
+bing:['Bing: postavke za AI','https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/'],
+ms:['Microsoft: GEO u 2026.','https://about.ads.microsoft.com/en/blog/post/december-2026/geo-in-2026-whats-changed-what-still-works'],
+pplx:['Perplexity: botovi','https://docs.perplexity.ai/docs/resources/perplexity-crawlers'],
+ant:['Anthropic: botovi','https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler'],
+js:['Neovisni test, listopad 2026.','https://www.gsqi.com/marketing-blog/ai-search-javascript-rendering']};
+const arr=x=>x==null?[]:Array.isArray(x)?x:[x],isO=x=>x&&typeof x=='object'&&!Array.isArray(x);
+const last=s=>String(s??'').trim().replace(/[\/#]+$/,'').split(/[\/#:]/).pop();
+const types=n=>isO(n)?arr(n['@type']).map(last):[];
+const has=(n,...t)=>types(n).some(x=>t.includes(x));
+const PROD=['Product','ProductGroup','ProductModel','IndividualProduct','SomeProducts','Vehicle','Car','Book'];
+const txt=v=>{v=arr(v)[0];if(isO(v))v=v['@value']??v.name??v.url??v.contentUrl??v['@id'];return v==null||typeof v=='object'?'':String(v).trim()};
+const fold=s=>s.toLowerCase().replace(/[čć]/g,'c').replace(/š/g,'s').replace(/ž/g,'z').replace(/đ/g,'d');
+// Broj iz teksta: 1.299,00  1,299.00  49,90  49.90
+const money=s=>{s=String(s).replace(/[\s\u00a0\u202f]/g,'');const c=s.lastIndexOf(','),d=s.lastIndexOf('.');if(c>=0&&d>=0)s=c>d?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');else if(c>=0)s=/^\d{1,3}(,\d{3})+$/.test(s)?s.replace(/,/g,''):s.replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return /^\d+(\.\d+)?$/.test(s)?+s:NaN};
+const NUM='\\d{1,3}(?:[. \\u00a0\\u202f]\\d{3})+(?:,\\d{1,2})?|\\d{1,3}(?:,\\d{3})+(?:\\.\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?';
+const prices=t=>[...t.matchAll(new RegExp(`(?<![\\d.,])(${NUM})[\\s\\u00a0\\u202f]?(?:€|eur(?![a-z])|kn(?![a-z]))|(?:€|\\beur|\\$|£)[\\s\\u00a0\\u202f]?(${NUM})(?![\\d])`,'gi'))].map(m=>money(m[1]||m[2])).filter(x=>x>0);
+const gtinOk=g=>/^(\d{8}|\d{12,14})$/.test(g)&&[...g].reverse().reduce((s,c,i)=>s+ +c*(i%2?3:1),0)%10==0;
+const visible=doc=>{const b=doc.body.cloneNode(true),keep=e=>e.querySelector('h1');
+b.querySelectorAll('script,style,noscript,template,svg,iframe').forEach(e=>e.remove());
+b.querySelectorAll('nav,footer,header,aside,[class],[id]').forEach(e=>{const k=(e.getAttribute('class')||'')+' '+(e.id||'');if((/^(NAV|FOOTER|HEADER|ASIDE)$/.test(e.tagName)||/related|upsell|up-sell|cross-?sell|recommend|slicni|minicart|mini-cart|cookie|consent/i.test(k))&&!keep(e)&&!(e.tagName=='HEADER'&&/€|eur/i.test(e.textContent)))e.remove()});
+const BL=/^(P|DIV|LI|UL|OL|H[1-6]|TR|TD|TH|TABLE|DT|DD|DL|SECTION|ARTICLE|MAIN|BR|BUTTON|LABEL|OPTION|SUMMARY|DETAILS|FORM|HEADER|ASIDE|FIGURE|FIGCAPTION|BLOCKQUOTE|HR)$/;let o='';
+const st=[[b,0]];while(st.length){const[n,end]=st.pop();if(end){o+=/^T[DH]$|^D[TD]$/.test(n.tagName)?' | ':'\n';continue}if(n.nodeType==3){o+=n.data.replace(/\s+/g,' ');continue}if(n.nodeType!=1)continue;if(BL.test(n.tagName)){if(!/^T[DH]$|^DD$/.test(n.tagName))o+='\n';st.push([n,1])}for(let c=n.lastChild;c;c=c.previousSibling)st.push([c,0])}
+return o.split('\n').map(l=>l.replace(/\s+/g,' ').replace(/^[ |]+|[ |]+$/g,'')).filter(Boolean)};
+const micro=doc=>{const val=e=>{if(e.hasAttribute('itemscope'))return item(e);const t=e.tagName;return(e.getAttribute('content')??(/^(A|LINK)$/.test(t)?e.getAttribute('href'):/^(IMG|SOURCE)$/.test(t)?e.getAttribute('src'):t=='TIME'?e.getAttribute('datetime')??e.textContent:e.textContent)??'').trim()};
+const item=r=>{const o={'@type':(r.getAttribute('itemtype')||'').split(/\s+/).map(last)};for(const e of r.querySelectorAll('[itemprop]')){if(e.parentElement.closest('[itemscope]')!==r)continue;const v=val(e);for(const p of e.getAttribute('itemprop').split(/\s+/)){if(p)o[p]=p in o?[...arr(o[p]),v]:v}}return o};
+return[...doc.querySelectorAll('[itemscope]:not([itemprop])')].map(item)};
+const structured=doc=>{const nodes=[],errs=[],ids={};
+for(const s of doc.querySelectorAll('script[type]')){if(!/^application\/ld\+json/i.test(s.type.trim()))continue;const raw=s.textContent.trim().replace(/^<!-\-|-\->$/g,'').replace(/^\s*(\/\/)?\s*<!\[CDATA\[|(\/\/)?\s*\]\]>\s*$/g,'').trim();if(!raw)continue;
+let j;try{j=JSON.parse(raw)}catch(e){errs.push(raw.slice(0,60));continue}nodes.push(...arr(j).filter(isO))}
+const index=(n,d=0)=>{if(d>12)return;if(Array.isArray(n))return n.forEach(x=>index(x,d+1));if(!isO(n))return;if(n['@id']&&Object.keys(n).length>1&&!ids[n['@id']])ids[n['@id']]=n;Object.values(n).forEach(x=>index(x,d+1))};index(nodes);
+const der=n=>isO(n)&&n['@id']&&Object.keys(n).length==1?ids[n['@id']]||n:n;
+const top=[],push=n=>{n=der(n);if(!isO(n)||top.includes(n))return;top.push(n);arr(n['@graph']).forEach(push);if(has(n,'WebPage','ItemPage'))arr(n.mainEntity).forEach(push)};nodes.forEach(push);
+const m=micro(doc);return{top,micro:m,errs,der}};
+const AV={InStock:'na zalihi',OutOfStock:'nema na zalihi',PreOrder:'prednarudžba',PreSale:'pretprodaja',BackOrder:'po narudžbi',LimitedAvailability:'ograničene količine',SoldOut:'rasprodano',Discontinued:'više se ne prodaje',InStoreOnly:'samo u trgovini',OnlineOnly:'samo online',MadeToOrder:'po mjeri',Reserved:'rezervirano'};
+const offerInfo=(p,der)=>{let off=arr(p.offers).map(der).filter(isO),agg=null;const vars=arr(p.hasVariant).map(der).filter(isO);
+if(!off.length)for(const v of vars)off.push(...arr(v.offers).map(der).filter(isO));
+const ag=off.find(o=>has(o,'AggregateOffer'));if(ag){agg=ag;const inn=arr(ag.offers).map(der).filter(isO);off=[...off.filter(o=>o!==ag),...inn]}
+const pr=o=>{let v=txt(o.price),c=txt(o.priceCurrency);if(!v){const s=arr(o.priceSpecification).map(der).filter(isO).find(s=>s.price!=null&&!/ListPrice|StrikethroughPrice|SRP|MSRP/.test(txt(s.priceType))&&!s.validForMemberTier);if(s){v=txt(s.price);c=txt(s.priceCurrency)||c}}return[v,c]};
+const L=off.map(o=>{const[v,c]=pr(o);return{o,v,c,av:last(txt(o.availability))}});
+return{off:L,agg,vars}};
+const robots=(t,agent,path)=>{const g=[];let cur=null,open=false;for(let l of t.split(/\r?\n/)){l=l.replace(/#.*/,'').trim();const m=l.match(/^([\w-]+)\s*:\s*(.*)$/);if(!m)continue;const k=m[1].toLowerCase(),v=m[2].trim();if(k=='user-agent'){if(!open){cur={a:[],r:[]};g.push(cur);open=true}cur.a.push(v.toLowerCase())}else if(k=='allow'||k=='disallow'){open=false;if(cur&&v)cur.r.push([k,v])}}
+const a=agent.toLowerCase();let s=g.filter(x=>x.a.includes(a)),own=s.length>0;if(!own)s=g.filter(x=>x.a.includes('*'));let best=null;
+for(const[k,v]of s.flatMap(x=>x.r)){const end=v.endsWith('$'),re=new RegExp('^'+(end?v.slice(0,-1):v).split('*').map(q=>q.replace(/[.+?^${}()|[\]\\]/g,'\\$&')).join('.*')+(end?'$':''));if(re.test(path)&&(!best||v.length>best[1].length||v.length==best[1].length&&k=='allow'))best=[k,v]}
+return{ok:!best||best[0]=='allow',rule:best,own}};
+// Pitanja kupaca; uzorci rade na tekstu bez dijakritika
+const D='(?:cm|mm|m|kg|g|dag|l|ml|inch|in)\\b';
+const Q={
+size:['Koliko je velik ili težak?',`\\d+(?:[.,]\\d+)?\\s?(?:x|×)\\s?\\d+(?:[.,]\\d+)?|(?:dimenzij|visin|sirin|duljin|duzin|dubin|promjer|tezin|tezak|teska|masa|zapremnin|obujam|volum|dimension|weight|height|width)[^\\n]{0,40}?\\d+(?:[.,]\\d+)?\\s?${D}`],
+mat:['Od čega je napravljen?','materijal|izraden\\w* od|napravljen\\w* od|sastav\\b|pamuk|poliester|poliamid|najlon|celik|aluminij|drvo|drva|hrast|bukva|koza\\b|od koze|silikon|staklo|plastik|keramik|material|cotton|polyester|leather|stainless steel|made of'],
+who:['Kome je namijenjen i za što?','(?<!nije |nisu |not )(?:namijenjen|ideal\\w* za|priklad\\w* za|pogod[an]\\w* za|savrsen\\w* za|odlic\\w* za|za svakodnevn|koristi se za|ideal for|designed for|suitable for|perfect for)'],
+not:['Kada nije dobar izbor?','ni(?:je|su) (?:priklad|namijenjen|pogod|vodootporn|predviden|za\\b)|ne preporuc|nije za|ne odgovara|not suitable|not recommended|not intended|not waterproof'],
+ship:['Koliko košta dostava?','besplatn\\w* dostav|dostav\\w* (?:je )?besplatn|(?:dostav|isporuk|postarin)[^\\n]{0,90}?\\d+(?:[.,]\\d+)?\\s?(?:€|eur)|free (?:shipping|delivery)|(?:shipping|delivery)[^\\n]{0,60}?[€$£]\\s?\\d'],
+time:['Kada stiže?','(?:dostav|isporuk|saljemo|stize|rok|posiljk|deliver|ships?|shipping)[^\\n]{0,90}?\\d+\\s?(?:[-–]|do|to)?\\s?\\d*\\s?(?:radn\\w+ |business |working )?(?:dan|sat|h\\b|day|hour)'],
+ret:['Mogu li ga vratiti i u kojem roku?','(?:povrat|vratit|vracanj|zamjen|raskid|return|refund)[^\\n]{0,90}?\\d+\\s?(?:dan|day)|\\d+\\s?(?:dana|days?)[^\\n]{0,40}?(?:povrat|za vracanj|return)'],
+war:['Koliko traje jamstvo?','(?:jamstv|garancij|warranty|guarantee)[^\\n]{0,60}?\\d+|\\d+\\s?\\S{0,8}\\s?(?:godin\\w*|mjesec\\w*|year|month)\\w*\\s(?:jamstv|garancij|warranty)|dozivotn\\w* (?:jamstv|garancij)'],
+sizes:['Koju veličinu odabrati?','tablic\\w* velicin|vodic\\w* (?:za|kroz) velicin|(?:model|manekenk)[^\\n]{0,60}?(?:nosi|visok|visin)|odgovara velicini|kroj\\b[^\\n]{0,40}(?:uz|sir|ravn|slim|regular|oversize)|size (?:guide|chart)|true to size'],
+comp:['Koji je sirovinski sastav?','\\d+\\s?%\\s?(?:\\w+\\s)?(?:pamuk|poliester|poliamid|vun|lan|elastan|viskoz|akril|svil|kasmir|cotton|polyester|wool|linen|elastane|viscose|nylon)'],
+care:['Kako se održava?','prat[ie]\\b|pranj|perivo|perilic|glacat|susilic|odrzavanj|cisti se|ciscenj|obrisi|machine wash|hand wash|care instructions|wipe clean'],
+compat:['S čime je kompatibilan?','kompatibil|podrzava|podrzan\\w* (?:uredaj|sustav)|radi s\\b|odgovara (?:za|modelu)|bluetooth\\s?\\d|usb-c|android|ios\\b|windows|compatible|works with'],
+spec:['Koje su glavne tehničke vrijednosti?','\\d+(?:[.,]\\d+)?\\s?(?:w|kw|v|mah|wh|gb|tb|hz|mpx|mp|lm|db|bar|rpm)\\b'],
+box:['Što dolazi u paketu?','(?:u|sadrzaj) (?:paket|pakiranj|kutij)|pakiranje sadrzi|u kompletu|ukljuceno u|in the box|package (?:contents|includes)|what.s included'],
+energy:['Koliko energije troši?','energetsk\\w* (?:razred|klas|ucinkovit|oznak)|potrosnj\\w* (?:energije|struje)|kwh|energy (?:class|label|rating)|trajanje baterije|battery life'],
+ingr:['Koji su sastojci?','sastojci|\\binci\\b|ingredients|sastav:'],
+skin:['Za koji je tip kože ili kose?','(?:such|masn|osjetljiv|mjesovit|normaln|zrel)\\w* koz|sve tipove (?:koze|kose)|tip\\w* (?:koze|kose)|(?:dry|oily|sensitive|all) (?:skin|hair)'],
+use:['Kako se koristi?','nacin (?:uporab|upotreb|koristenj|primjen)|nanesi|nanosi|primjenjuj|upute za|doziranj|preporucen\\w* (?:dnevn|doz)|how to use|directions|apply'],
+qty:['Koliko ga ima u pakiranju?',`(?:neto|kolicin|pakiranj|sadrzaj|net)[^\\n]{0,40}?\\d+(?:[.,]\\d+)?\\s?(?:${D}|kapsul|tablet|kom)|\\d+\\s?(?:ml|g|kg|l|kapsul\\w*|tableta?)\\b`],
+allerg:['Sadrži li alergene?','alergen|sadrzi (?:gluten|mlijek|soj|jaj|oras|kikiriki)|moze sadrzavati|bez glutena|allergen|may contain|gluten.free'],
+nutr:['Koje su hranjive vrijednosti?','hranjiv\\w* vrijednost|nutritivn|energetska vrijednost|\\d+\\s?(?:kcal|kj)\\b|nutrition'],
+origin:['Odakle dolazi?','podrijetl|porijekl|proizveden\\w* u\\b|zemlja|made in|country of origin'],
+store:['Kako se čuva?','cuvati|cuvaj|skladist|rok trajanja|najbolje upotrijebiti|store in|shelf life|best before'],
+load:['Koliko može podnijeti?','nosivost|maksimaln\\w* (?:opterecenj|tezin)|podnosi do|do \\d+ kg|max(?:imum)? (?:load|weight)'],
+mount:['Dolazi li sastavljen?','montaz|sastavljanj|sastavljen|samostalno sastav|upute za sastav|assembly|assembled']};
+const CAT={gen:['size','mat','who','not'],wear:['sizes','comp','care','who'],tech:['compat','spec','box','size','energy','not'],cosm:['ingr','skin','use','qty','not'],food:['ingr','allerg','nutr','qty','origin','store','use'],home:['size','mat','load','mount','care','not']};
+const TRADE=['ship','time','ret','war'],NOWAR=['cosm','food'];
+const find=(lines,re)=>{re=new RegExp(re);for(const l of lines.flatMap(x=>x.split(/(?<=[.!?]) (?=[A-ZČĆŠŽĐ])/))){const f=fold(l),m=f.match(re);if(m){if(l.length<=170)return l;const a=Math.max(0,m.index-50),b=Math.min(l.length,m.index+m[0].length+80);return(a?'… ':'')+l.slice(a,b).trim()+(b<l.length?' …':'')}}return null};
+const BOTS=[['OAI-SearchBot','ChatGPT pretraživanje','oai'],['Googlebot','Google, AI Overviews i AI Mode','gai'],['Bingbot','Bing i Copilot','bing'],['PerplexityBot','Perplexity','pplx'],['Claude-SearchBot','Claude pretraživanje','ant'],['Claude-User','Claude, na zahtjev korisnika','ant']];
+const eur=(v,c)=>v.toLocaleString('hr-HR',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'})+' '+(c=='EUR'||!c?'€':c);
+
+const analyse=({html,url,robotsTxt,cat,now})=>{
+const doc=new DOMParser().parseFromString(html,'text/html'),R={checks:[],facts:[],qs:[],bots:null};
+const add=(k,st,t,d,src,pr=5)=>R.checks.push({k,st,t,d,src,pr});
+const meta=n=>[...doc.querySelectorAll('meta')].filter(m=>[m.getAttribute('name'),m.getAttribute('property')].some(x=>x&&x.toLowerCase()==n)).map(m=>(m.getAttribute('content')||'').trim());
+const lines=visible(doc),text=lines.join('\n'),ft=fold(text),S=structured(doc),{der}=S;
+const h1s=[...doc.querySelectorAll('h1')],h1=((h1s.find(e=>!e.closest('header,nav')&&!/logo/i.test(e.className+e.id+e.textContent)&&e.textContent.trim())||h1s[0])?.textContent||'').replace(/\s+/g,' ').trim();
+const abs=u=>{try{return new URL(u)}catch{return null}},canon=doc.querySelector('link[rel~=canonical]')?.getAttribute('href')||'',page=abs(url)||abs(/^[\w-]+(\.[\w-]+)+(\/|$)/.test(url)?'https://'+url:'')||abs(canon)||abs(meta('og:url')[0]||'');
+// odabir glavnog proizvoda
+let cand=S.top.filter(n=>has(n,...PROD)),mic=false;if(!cand.length){cand=S.micro.filter(n=>has(n,...PROD));mic=cand.length>0}
+const toks=s=>new Set(fold(s).match(/[a-z0-9]{2,}/g)||[]),sim=(a,b)=>{a=toks(a);b=toks(b);let c=0;for(const x of a)if(b.has(x))c++;return c/Math.max(1,Math.min(a.size,b.size))};
+const same=n=>{const u=abs(txt(n.url)||txt(n['@id']));return u&&page&&u.pathname.replace(/\/$/,'')==page.pathname.replace(/\/$/,'')&&u.pathname!='/'?1:0};
+const P=cand.map(n=>({n,s:same(n)*2+sim(txt(n.name),h1||doc.title)+(has(n,'ProductGroup')?.5:0)})).sort((a,b)=>b.s-a.s)[0]?.n||null;
+R.product=P;R.mic=mic;R.der=der;const O=P?offerInfo(P,der):{off:[],agg:null,vars:[]},group=!!(P&&has(P,'ProductGroup'));R.group=group;R.O=O;
+const d1=x=>txt(der(arr(x)[0])),v1=k=>P&&(d1(P[k])||O.vars.map(v=>d1(v[k])).find(Boolean))||'';
+const name=txt(P?.name),desc=v1('description').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim(),brand=v1('brand')||v1('manufacturer'),mpn=v1('mpn'),sku=v1('sku'),img=v1('image');
+const gt=['gtin','gtin13','gtin12','gtin14','gtin8','isbn'].map(v1).find(Boolean)||'',g=gt.replace(/[\s-]/g,'');
+const priced=O.off.filter(x=>x.v!==''),nums=priced.map(x=>/^\d+(\.\d+)?$/.test(x.v)?+x.v:NaN),bad=priced.find((x,i)=>isNaN(nums[i])),val=nums.filter(x=>x>0),cur=priced.map(x=>x.c).find(Boolean)||txt(O.agg?.priceCurrency);
+const lo=val.length?Math.min(...val):+txt(O.agg?.lowPrice)||0,hi=val.length?Math.max(...val):+txt(O.agg?.highPrice)||lo;
+const seen=prices(lines.filter(l=>l.length<200&&!/dostav|isporuk|postarin|iznad|\brat[aeu]\b|shipping|delivery|orders over/.test(fold(l))).join('\n')),hit=[lo,hi].some(x=>x&&seen.some(y=>Math.abs(x-y)<.006));
+const avs=[...new Set(O.off.map(x=>x.av).filter(Boolean))],avBad=avs.find(a=>!AV[a]);
+const outT=find(lines,'rasprodan|nije dostupn|nedostupn|nema na (?:zalihi|skladistu|stanju)|nije na (?:zalihi|skladistu)|out of stock|sold out'),inT=find(lines.filter(l=>!/nema na|nije na|nedostupn|nije dostupn|out of/.test(fold(l))),'na zalihi|na skladistu|na stanju|dostupno|raspoloziv|in stock');
+const og=meta('product:price:amount')[0]||meta('og:price:amount')[0]||'';
+const chars=text.replace(/\s/g,'').length,thin=chars<250;
+R.isProduct=!!P||!!og||seen.length>0&&/kosaric|add to cart|kupi\b|dodaj u/.test(ft)||thin;
+const org=S.top.filter(n=>/Organization|Store$|Business$/.test(types(n).join(' '))),offs=O.off.map(x=>x.o);
+const det=k=>offs.flatMap(o=>arr(o[k]).map(der)).filter(isO);
+const ship=det('shippingDetails'),ret=[...det('hasMerchantReturnPolicy'),...arr(P?.hasMerchantReturnPolicy).map(der).filter(isO)],orgRet=org.flatMap(o=>arr(o.hasMerchantReturnPolicy)).length,orgShip=org.flatMap(o=>arr(o.hasShippingService)).length;
+const rate=der(arr(P?.aggregateRating)[0]),rv=isO(rate)?txt(rate.ratingValue):'',rc=isO(rate)?txt(rate.reviewCount)||txt(rate.ratingCount):'';
+const con=last(offs.map(o=>txt(o.itemCondition)).find(Boolean)||v1('itemCondition'));
+const shipT=find(lines,Q.ship[1]),timeT=find(lines,Q.time[1]),retT=find(lines,Q.ret[1]);
+R.v={name:name||h1,desc,brand,mpn,gtin:g,lo,hi,cur,avs,img,con,sku,url:page?.href||'',h1};
+
+// 1. pristup
+const rb=(n)=>meta(n).join(',').toLowerCase(),all=rb('robots'),gb=all+','+rb('googlebot'),bb=all+','+rb('bingbot'),tok=(s,t)=>s.split(/[\s,]+/).includes(t);
+const no=s=>tok(s,'noindex')||tok(s,'none'),ms=s=>{const m=[...s.matchAll(/max-snippet\s*:\s*(-?\d+)/g)].map(x=>+x[1]).filter(x=>x>=0);return m.length?Math.min(...m):null};
+R.block=[];const blk=(who,t,d,src)=>{R.block.push(who);add('u','bad',t,d,src,0)};
+if(no(gb)||no(bb))blk(no(all)?'tražilicama':no(gb)?'Googleu':'Bingu','Stranica je isključena iz pretraživanja','Oznaka robots sadrži noindex ili none. Google za AI rezultate traži indeksiranu stranicu. Makni oznaku ako proizvod želiš prikazivati.','gai');
+const m=ms(gb);if(!no(gb)&&(tok(gb,'nosnippet')||m===0))blk('Googleovim AI rezultatima','Google ne smije koristiti tekst stranice','Oznaka nosnippet ili max-snippet:0 zabranjuje i korištenje sadržaja u AI Overviews i AI Modeu.','grob');
+else if(m>0&&m<160)add('p','bad',`Google smije koristiti samo ${m} znakova`,'Oznaka max-snippet ograničava i AI Overviews i AI Mode. Povećaj je ili je makni.','grob',2);
+const gr=bb.match(/ai-grounding\s*:\s*(disallowextended|disallow)/);if(gr&&gr[1]=='disallow')blk('Copilotu','Bing ne smije koristiti stranicu u AI odgovorima','Postavljen je ai-grounding:disallow. Microsoft navodi da to smanjuje vidljivost u AI odgovorima. Počinje vrijediti od 1. 2. 2027.','bing');
+if(!gr&&(tok(bb,'noarchive')||tok(bb,'nocache')))add('p','bad','Stara oznaka noarchive ili nocache','Bing je nakon 1. 3. 2027. više neće čitati kao postavku za AI. Ako je imaš zbog Copilota, zamijeni je oznakom ai-grounding. Ako nije namjerna, makni je.','bing',4);
+if(!R.block.length)add('u','ok','Oznake na stranici ne brane pristup','Nema noindex, nosnippet ni zabrane za AI odgovore u kodu.','grob');
+if([...doc.querySelectorAll('[data-nosnippet]')].some(e=>e.querySelector('h1')||e.textContent.length>400))add('p','bad','Dio opisa izuzet je iz isječaka','Veći dio sadržaja ima oznaku data-nosnippet. Provjeri je li to namjerno.','grob',4);
+if(url&&canon&&page){const c=abs(canon);if(c&&(c.origin+c.pathname).replace(/\/$/,'')!=(page.origin+page.pathname).replace(/\/$/,''))add('j','bad','Kanonska adresa vodi na drugu stranicu',`U kodu piše ${canon}. Provjeri je li to namjerno, npr. kod varijanti.`,null,3)}
+// 2. tekst bez JS-a
+if(thin)add('j','bad','Tekst se gotovo ne vidi bez JavaScripta',`U izvornom kodu ima samo ${chars} znakova sadržaja. U neovisnom testu ChatGPT, Perplexity i Claude nisu čitali sadržaj koji dodaje JavaScript, a Google i Bing jesu. Ispiši opis na poslužitelju.`,'js',1);
+else add('j','ok','Tekst je u izvornom kodu','Mogu ga pročitati i botovi koji ne pokreću JavaScript.','js');
+if(!h1&&!thin)add('j','bad','Nema glavnog naslova','Dodaj H1 s punim nazivom proizvoda.',null,6);
+// 3. oznake
+S.errs.forEach(e=>add('u','bad','JSON-LD ima grešku u zapisu',`Blok koji počinje s „${e}…” ne može se pročitati. Čest uzrok je navodnik ili zarez u opisu.`,'gml',1));
+if(!P)add('u','bad','Nema oznaka proizvoda','U kodu nema objekta Product. Google ga traži za prikaz proizvoda u trgovini. Ako ga dodaje JavaScript ili Tag Manager, botovi koji ne pokreću JavaScript ne vide ga.','gml',1);
+else{
+add('u','ok','Product je označen',mic?'Podaci su u obliku microdata.':'Podaci su u obliku JSON-LD.','gml');
+name?add('u','ok','Naziv je označen',name,'gml'):add('u','bad','Naziv nije označen','Dodaj name u objekt Product.','gml',2);
+img?add('u','ok','Slika je označena',img,'gml'):add('u','bad','Slika nije označena','Dodaj image s adresom slike koju botovi mogu otvoriti.','gml',3);
+if(bad)add('u','bad',`Cijena „${bad.v}” nije ispravno zapisana`,'U polje price ide samo broj s decimalnom točkom, npr. 49.90, bez valute i razdjelnika tisućica.','gml',1);
+else if(val.length)add('u','ok','Cijena je označena',lo==hi?eur(lo,cur):eur(lo,cur)+' do '+eur(hi,cur),'gml');
+else if(O.agg)add('u','bad','Označen je samo raspon cijena','Google za trgovce traži Offer s točnom cijenom, a ne AggregateOffer. Za varijante koristi ProductGroup i cijenu za svaku.','gml',3);
+else add('u','bad',priced.length?'Označena cijena je 0':'Cijena nije označena','Google za trgovce traži cijenu veću od nule u objektu Offer.','gml',1);
+if((lo||bad)&&!/^[A-Z]{3}$/.test(cur))add('u','bad','Valuta nije ispravno označena','Dodaj priceCurrency: "EUR".','gml',2);
+if(avBad)add('p','bad',`Nepoznata oznaka dostupnosti „${avBad}”`,'Koristi InStock, OutOfStock, PreOrder ili BackOrder.','gml',2);
+else avs.length?add('p','ok','Dostupnost je označena',avs.map(a=>AV[a]).join(', '),'gml'):add('p','bad','Dostupnost nije označena','Dodaj availability u Offer. OpenAI je u feedu proizvoda traži kao obvezno polje.','gml',2);
+brand?add('p','ok','Brend je označen',brand,'gml'):add('p','bad','Brend nije označen','Dodaj brand. OpenAI ga u feedu proizvoda traži kao obvezno polje, a Merchant Center za nove proizvode.','gmc',3);
+if(gt&&!gtinOk(g))add('p','bad',`GTIN „${gt}” nije ispravan`,'Broj znamenki ili kontrolna znamenka ne odgovara. Prepiši broj s pakiranja.','gmc',2);
+else if(/^0?2\d{12}$/.test(g)&&g.length>=13)add('p','bad','GTIN je interni broj trgovine','Brojevi koji počinju s 2 služe za internu uporabu i Merchant Center ih ne prihvaća. Upiši broj proizvođača.','gmc',3);
+else gt?add('p','ok','GTIN je ispravan',gt,'gmc'):add('p','bad',mpn?'Nema GTIN-a, ali ima MPN':'Nema GTIN-a ni MPN-a',mpn?'Ako proizvod ima EAN na pakiranju, dodaj i njega.':'Dodaj EAN s pakiranja. Po njemu se isti proizvod prepoznaje kod različitih trgovaca. Ako ga nema, upiši MPN proizvođača. Vlastiti ili ručno rađeni proizvod ga možda nema, tada ovo preskoči.','gmc',mpn?6:3);
+!desc?add('p','bad','Opis nije označen','Dodaj description s istim činjenicama koje vidi kupac.','gml',4):desc.length<80?add('j','bad','Označeni opis je vrlo kratak',`Ima samo ${desc.length} znakova: „${desc}”`,null,6):desc.length>5000?add('p','bad','Označeni opis je predug',`Ima ${desc.length} znakova, a feed OpenAI-ja i Merchant Center predviđaju do 5.000.`,'gmc',6):add('p','ok','Opis je označen',desc.length+' znakova','gml');
+con?add('p','ok','Stanje je označeno',{NewCondition:'novo',UsedCondition:'rabljeno',RefurbishedCondition:'obnovljeno',DamagedCondition:'oštećeno'}[con]||con,'gml'):add('p','bad','Stanje proizvoda nije označeno','Dodaj itemCondition, npr. NewCondition.','gml',7);
+const sOk=s=>{const r=der(arr(s.shippingRate)[0]),d=der(arr(s.shippingDestination)[0]);return s.deliveryTime&&isO(r)&&(r.value??r.maxValue)!=null&&r.currency&&isO(d)&&d.addressCountry};
+ship.length?ship.some(sOk)?add('p','ok','Dostava je označena','Cijena, rok i država su navedeni.','gml'):add('p','bad','Podaci o dostavi nisu potpuni','shippingDetails treba cijenu s valutom, državu i rok (deliveryTime).','gml',4):orgShip?add('p','ok','Dostava je označena na razini trgovine','','gml'):add('p','bad','Dostava nije označena','Dodaj shippingDetails s cijenom, rokom i državom. Ako je to već na naslovnici pod Organization ili u Merchant Centeru, preskoči.','gml',5);
+const rOk=r=>r.merchantReturnLink||txt(r.applicableCountry)&&txt(r.returnPolicyCategory)&&(!/Finite/.test(txt(r.returnPolicyCategory))||txt(r.merchantReturnDays));
+ret.length?ret.some(rOk)?add('p','ok','Povrat je označen','','gml'):add('p','bad','Podaci o povratu nisu potpuni','Treba navesti državu, vrstu pravila i broj dana.','gml',5):orgRet?add('p','ok','Povrat je označen na razini trgovine','','gml'):add('p','bad','Povrat nije označen','Google preporučuje jedno pravilo za cijelu trgovinu, pod Organization. Ako je već na naslovnici, preskoči.','gml',5);
+const pv=offs.map(o=>txt(o.priceValidUntil)).find(x=>x&&/^\d{4}-\d\d-\d\d/.test(x)&&x.slice(0,10)<now);if(pv)add('p','bad','Rok cijene je istekao',`priceValidUntil je ${pv.slice(0,10)}. Obnovi ga ili ga makni.`,'gml',2);
+if(cand.length>1)add('j','bad',`U kodu je ${cand.length} glavnih proizvoda`,'Ostavi jedan Product za ovu stranicu. Slične proizvode označi odvojeno, inače nije jasno koji se opisuje. Često ih dodaju dva dodatka istodobno.',null,3);
+// 4. neslaganja
+if(name&&h1&&sim(name,h1)<.5)add('j','bad','Naziv u oznakama ne odgovara naslovu',`U oznakama je „${name}”, a naslov je „${h1}”.`,null,2);
+if(lo&&seen.length&&!hit){R.conf='cijena';add('u','bad','Cijena u oznakama ne odgovara cijeni na stranici',`U oznakama je ${eur(lo,cur)}, a u tekstu ${[...new Set(seen)].slice(0,3).map(x=>eur(x,cur)).join(', ')}. Ako je razlika stvarna, AI može navesti krivu cijenu. Označeni podaci moraju odgovarati onome što kupac vidi.`,'gmc',1)}
+else if(lo&&!seen.length&&!thin)add('j','bad','Cijena se ne vidi u tekstu','Postoji u oznakama, ali je u sadržaju nema. Vjerojatno je dodaje JavaScript.','js',3);
+if(avs.length==1&&avs[0]=='InStock'&&outT&&!inT){R.conf??='dostupnost';add('j','bad','Dostupnost se možda ne slaže',`U oznakama je „na zalihi”, a u tekstu piše: „${outT}”`,'ms',2)}
+if(avs.length==1&&/^(OutOfStock|SoldOut)$/.test(avs[0])&&inT&&!outT){R.conf??='dostupnost';add('j','bad','Dostupnost se možda ne slaže',`U oznakama je „nema na zalihi”, a u tekstu piše: „${inT}”`,'ms',2)}}
+// činjenice
+const F=(l,v,s,t,opt)=>R.facts.push({l,v,s,t,opt}),inTx=s=>!!s&&ft.includes(fold(s));
+F('Naziv',name||h1,!!name,!!h1||inTx(name));
+F('Cijena',lo?lo==hi?eur(lo,cur):eur(lo,cur)+' do '+eur(hi,cur):bad?bad.v:seen.length?eur(seen[0],'EUR')+(seen.length>1?' (prva u tekstu)':''):'',bad?'w':!!(val.length||lo),lo&&seen.length&&!hit?'w':seen.length>0);
+F('Dostupnost',avs.map(a=>AV[a]||a).join(', ')||inT||outT||'',avBad?'w':avs.length>0,!!(inT||outT));
+F('Brend',brand,!!brand,inTx(brand));
+F('Opis',desc?desc.slice(0,110)+(desc.length>110?' …':''):'',!!desc,!thin);
+F('GTIN / MPN',g||mpn,gt?gtinOk(g)||'w':!!mpn,inTx(g)||inTx(mpn));
+F('Dostava',shipT||(ship.length||orgShip?'u oznakama':''),ship.length+orgShip>0,!!(shipT||timeT));
+F('Povrat',retT||(ret.length||orgRet?'u oznakama':''),ret.length+orgRet>0,!!retT);
+F('Ocjene',rv?`${rv}${rc?' ('+rc+')':''}`:'',!!rv,rv?/ocjen|recenzij|review|rating/.test(ft):false,true);
+// pitanja
+const ids=[...CAT[cat]||CAT.gen,...TRADE.filter(q=>q!='war'||!NOWAR.includes(cat))];
+R.qs=ids.map(i=>({i,q:Q[i][0],a:find(i=='size'?lines.filter(l=>!/dostav|delivery|shipping/.test(fold(l))):lines,Q[i][1])}));
+const miss=R.qs.filter(q=>!q.a);if(miss.length&&!thin)add('j','bad',`${miss.length} ${miss.length==1?'pitanje':miss.length<5?'pitanja':'pitanja'} kupaca bez odgovora`,miss.map(q=>q.q).join(' ')+' Odgovori kratko, u tekstu, a ne samo na slici ili u PDF-u.','ms',3);
+// robots.txt
+if(robotsTxt.trim()){const path=page?page.pathname+page.search:'/';R.path=path;R.bots=BOTS.map(([b,w,s])=>({b,w,s,...robots(robotsTxt,b,path)}));R.train=robots(robotsTxt,'GPTBot',path);
+const x=R.bots.filter(b=>!b.ok);if(x.length){for(const b of x)R.block.push(b.w.split(',')[0]);add('u','bad','robots.txt blokira '+x.map(b=>b.b).join(', '),'Ti servisi ne smiju čitati ovu stranicu. Ako je želiš prikazivati u njihovim odgovorima, dopusti im pristup.',x[0].s,0)}else add('u','ok','robots.txt propušta AI tražilice','',"oai")}
+R.checks.sort((a,b)=>a.pr-b.pr);R.thin=thin;R.miss=miss;R.lines=lines;return R};
+
+const build=(R,e,now)=>{const V=R.v,P=R.product,der=R.der;let o=P&&!R.mic?JSON.parse(JSON.stringify(P)):{'@type':'Product'};
+o={'@context':'https://schema.org/',...o};if(!o.name&&V.name)o.name=V.name;
+if(R.mic||!P){if(V.desc)o.description=V.desc;if(V.img)o.image=V.img;if(V.sku)o.sku=V.sku;if(V.gtin&&gtinOk(V.gtin))o.gtin=V.gtin;if(V.mpn)o.mpn=V.mpn;if(V.brand)o.brand={'@type':'Brand',name:V.brand}}
+for(const k of['brand','image'])if(isO(o[k])&&Object.keys(o[k]).length==1&&o[k]['@id']){const x=k=='brand'?V.brand:V.img;if(x)o[k]=k=='brand'?{'@type':'Brand',name:x}:x}
+if(e.brand)o.brand={'@type':'Brand',name:e.brand};if(e.gtin){for(const k of['gtin8','gtin12','gtin13','gtin14'])delete o[k];o.gtin=e.gtin}if(e.mpn)o.mpn=e.mpn;
+let off=R.mic?[]:arr(o.offers).map(x=>JSON.parse(JSON.stringify(der(x)))).filter(isO);const agg=off.some(x=>has(x,'AggregateOffer'));
+if(!off.length||agg&&e.price!=null)off=[{'@type':'Offer',...(V.url?{url:V.url}:{}),...(V.lo&&V.lo==V.hi&&!agg?{price:V.lo.toFixed(2),priceCurrency:V.cur||'EUR'}:{}),...(V.avs[0]&&AV[V.avs[0]]?{availability:'https://schema.org/'+V.avs[0]}:{}),...(V.con?{itemCondition:'https://schema.org/'+V.con}:{})}];
+for(const x of off){if(now&&txt(x.priceValidUntil).slice(0,10)<now)delete x.priceValidUntil;
+if(e.price==null&&x.price!=null&&!/^\d+(\.\d+)?$/.test(txt(x.price))){const n=money(txt(x.price).replace(/[^\d.,]/g,''));if(n>0)x.price=n.toFixed(2);else delete x.price}if(/^(€|eur)$/i.test(txt(x.priceCurrency)))x.priceCurrency='EUR';
+if(e.price!=null){delete x.priceSpecification;x.price=e.price.toFixed(2);x.priceCurrency='EUR'}
+if(e.av)x.availability='https://schema.org/'+e.av;if(e.con)x.itemCondition='https://schema.org/'+e.con;
+const q=r=>({'@type':'QuantitativeValue',minValue:r[0],maxValue:r[1],unitCode:'DAY'});
+if(e.ship!=null)x.shippingDetails={'@type':'OfferShippingDetails',shippingRate:{'@type':'MonetaryAmount',value:e.ship.toFixed(2),currency:'EUR'},shippingDestination:{'@type':'DefinedRegion',addressCountry:'HR'},deliveryTime:{'@type':'ShippingDeliveryTime',handlingTime:q(e.hand),transitTime:q(e.tran)}};
+if(e.ret)x.hasMerchantReturnPolicy={'@type':'MerchantReturnPolicy',applicableCountry:'HR',returnPolicyCategory:'https://schema.org/MerchantReturnFiniteReturnWindow',merchantReturnDays:e.ret,...(e.fee?{returnFees:'https://schema.org/'+e.fee}:{})}}
+o.offers=off.length==1?off[0]:off;return'<script type="application/ld+json">\n'+JSON.stringify(o,null,2).replace(/</g,'\\u003c')+'\n<\/script>'};
+/*END*/
+
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),lk=s=>s?`<small>Izvor: <a href="${SRC[s][1]}">${SRC[s][0]}</a></small>`:'';
+const S0={html:`<!doctype html>
+<html lang="hr"><head><title>Ruksak Vala 22 L | Primjer shop</title>
+<link rel="canonical" href="https://primjer-shop.example/ruksak-vala-22">
+<meta name="robots" content="index,follow">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Product","name":"Ruksak Vala 22 L",
+"image":"https://primjer-shop.example/vala.jpg","sku":"VALA-22",
+"description":"Gradski ruksak s odjeljkom za prijenosno računalo i bočnim džepom za bocu.",
+"offers":{"@type":"Offer","price":"64.90","priceCurrency":"EUR",
+"availability":"https://schema.org/InStock"}}
+<\/script></head><body>
+<nav>Novo Ruksaci Torbe</nav>
+<main><h1>Ruksak Vala 22 L</h1>
+<p><del>69,90 €</del> <strong>59,90 €</strong></p><p>Na zalihi</p>
+<p>Gradski ruksak s odjeljkom za prijenosno računalo do 15,6 inča i bočnim džepom za bocu. Idealan za posao i vikend putovanja.</p>
+<ul><li>Dimenzije: 45 x 30 x 16 cm</li><li>Materijal: reciklirani poliester</li></ul>
+<p>Besplatna dostava za narudžbe iznad 60 €.</p>
+<p>Prednji džep ima patentni zatvarač, a leđa su podstavljena. Naramenice se mogu podesiti i imaju držač za slušalice.</p>
+<button>Dodaj u košaricu</button></main></body></html>`,cat:'gen',url:'',robots:`User-agent: *
+Disallow: /kosarica
+
+User-agent: GPTBot
+Disallow: /`};
+const G=['brand','gtin','mpn','price','av','con','ship','hand','tran','ret','fee'],IDS=['html','cat','url','robots',...G.map(x=>'g-'+x)];
+const KIND={u:'Traži dokumentacija',p:'Preporučuje dokumentacija',j:'Procjena alata'};let R=null;
+const pl=(n,a,b,c)=>n+' '+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
+const today=()=>{const d=new Date;return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const say=(a,b)=>{$('verdict').textContent=a;$('why').textContent=b};
+const run=()=>{const html=$('html').value,raw=html.trim();$('isample').hidden=html!==S0.html;let stop=null;
+if(!raw)stop=['Zalijepi kod stranice proizvoda','Rezultat se pojavi odmah. Ništa se ne šalje na poslužitelj.'];
+else if(/^(https?:\/\/|www\.)\S+$/i.test(raw))stop=['Treba kod, a ne adresa','Ova verzija ne otvara adrese. Otvori stranicu, pritisni Ctrl+U, označi sve i kopiraj ovamo.'];
+else if(!/<(html|head|body|div|script|main|h1|meta|p)[\s>]/i.test(raw))stop=['Ovo nije izvorni kod','Čini se da je kopiran samo vidljivi tekst. Na stranici proizvoda pritisni Ctrl+U i kopiraj sve što se otvori.'];
+$('res').hidden=$('facts').hidden=!!stop;if(stop){R=null;return say(...stop)}
+R=analyse({html:raw,url:$('url').value.trim(),robotsTxt:$('robots').value,cat:$('cat').value,now:today()});
+const bad=R.checks.filter(c=>c.st=='bad'),ok=R.checks.filter(c=>c.st=='ok'),need=R.facts.filter(f=>!f.opt&&!f.s&&!f.t).map(f=>f.l=='GTIN / MPN'?f.l:f.l.toLowerCase()),main=need.filter(x=>['naziv','cijena','dostupnost'].includes(x));
+const list=a=>a.length>1?a.slice(0,-1).join(', ')+' i '+a[a.length-1]:a[0],un=[...new Set(R.block)];
+const rest=`${bad.length?`Za popraviti ili provjeriti: ${bad.length}.`:''} ${R.miss.length?`Bez jasnog odgovora: ${pl(R.miss.length,'pitanje','pitanja','pitanja')} kupaca.`:''}`;
+!R.isProduct?say('Ovo ne izgleda kao stranica proizvoda','U kodu nema oznaka proizvoda, cijene ni gumba za kupnju. Zalijepi stranicu jednog proizvoda, a ne kategoriju ili članak.'):
+R.block.length?say('Dio AI tražilica ne smije koristiti ovu stranicu',`Ograničenje vrijedi za: ${un.join(', ')}. To riješi prije svega ostalog. ${rest}`):
+R.thin?say('Bez JavaScripta stranica je gotovo prazna','Dio AI tražilica čita samo izvorni kod, a u njemu nema opisa proizvoda. '+rest):
+R.conf?say(`AI bi mogao navesti ${R.conf=='cijena'?'krivu cijenu':'krivu dostupnost'}`,`Podaci u oznakama i u tekstu se ne slažu. ${need.length?'Nigdje ne piše: '+list(need)+'. ':''}${rest}`):
+main.length?say('Nedostaju osnovni podaci',`Nisam našao: ${list(need)}. ${rest}`):
+R.checks.some(c=>c.st=='bad'&&c.k=='u')?say('Proizvod se može pročitati, ali oznake treba popraviti',`${need.length?'Nigdje ne piše: '+list(need)+'. ':''}${rest}`):
+need.length||R.miss.length?say('Osnovno je jasno, ali ne i sve što kupac pita',`${need.length?'Nigdje ne piše: '+list(need)+'. ':''}${rest}`):say('Stranica jasno opisuje proizvod',bad.length?rest:'Nisam našao propuste. Provjeri još stavke koje se ne vide iz koda.');
+const c=(x,o)=>x=='w'?'<span class="w">provjeri</span>':x?'<span class="y">ima</span>':`<span class="${o?'o':'n'}">nema</span>`;
+$('facts').innerHTML='<div class="fact h"><span>Podatak</span><span class="v">Što AI može pročitati</span><span>U oznakama</span><span>U tekstu</span></div>'+R.facts.map(f=>`<div class="fact"><b>${f.l}</b><span class="v ${f.v?'':'o'}">${esc(f.v)||(f.s||f.t?'samo u tekstu':f.opt?'nema, nije propust':'ne piše')}</span>${c(f.s,f.opt)}${c(f.t,f.opt)}</div>`).join('');
+$('fixh').textContent=bad.length?`Za popraviti ili provjeriti: ${bad.length}`:'Nema propusta u kodu';
+for(const k of'upj')$('c-'+k).innerHTML=bad.filter(x=>x.k==k).map(x=>`<div class="chk"><h4>${esc(x.t)}</h4><p>${esc(x.d)}</p>${lk(x.src)}</div>`).join('')||'<div class="chk"><p class="y">Ovdje nema propusta.</p></div>';
+$('oks').textContent=`U redu: ${ok.length}`;$('oklist').innerHTML=ok.map(x=>`<div class="q"><b>${esc(x.t)}</b><span class="o">${esc(x.d)}</span></div>`).join('');
+$('qh').textContent=`Stranica odgovara na ${R.qs.length-R.miss.length} od ${R.qs.length} pitanja kupaca`;
+$('qs').innerHTML=R.qs.map(q=>`<div class="q"><b>${q.q}</b><span class="${q.a?'o':'n'}">${q.a?'„'+esc(q.a)+'”':'Nisam našao odgovor.'}</span></div>`).join('');
+$('botp').textContent=R.bots?`Prema robots.txt, za putanju ${R.path}`:'Zalijepi robots.txt na vrhu stranice za provjeru pojedinih botova.';
+$('bots').innerHTML=(R.bots||[]).map(b=>`<div class="bot"><div><b>${b.b}</b><small>${b.w}</small></div><div class="${b.ok?'y':'n'}">${b.ok?'smije čitati':'blokiran'}<small>${b.rule?esc((b.rule[0]=='allow'?'Allow: ':'Disallow: ')+b.rule[1]):'nema zabrane'}</small></div></div>`).join('')+(R.bots?`<p class="mut" style="margin-top:14px">GPTBot je ${R.train.ok?'dopušten':'blokiran'}. On služi za treniranje modela i ne odlučuje o prikazu u ChatGPT pretraživanju. ChatGPT-User i Perplexity-User otvaraju stranicu na zahtjev korisnika i ne moraju se držati robots.txt.</p>`:'');
+gen()};
+const MAN=[['Search Console, postavka za AI','Pod Settings provjeri je li stranica uključena u Googleove generativne AI značajke. Zadano je uključena, a postavku još nemaju svi računi.','gai'],['Merchant Center','Google navodi da feed pomaže vidljivosti proizvoda i u AI odgovorima. Cijena i dostupnost moraju biti iste kao na stranici.','gai'],['ChatGPT feed','Prijavljuju se odobreni trgovci. Objavljeni format zasad navodi samo SAD, Kanadu i Meksiko. Shopify trgovine OpenAI uključuje automatski, preko Shopify Cataloga.','oaf'],['Vatrozid ili Cloudflare','Može blokirati AI botove i kad ih robots.txt propušta. Provjeri zapise poslužitelja.',null],['HTTP zaglavlje X-Robots-Tag','Može sadržavati noindex ili nosnippet, a ne vidi se u kodu stranice.','grob']];
+$('man').innerHTML=MAN.map(m=>`<li><b>${m[0]}.</b> ${m[1]}${lk(m[2])}</li>`).join('');
+$('srcs').innerHTML='Izvori: '+Object.values(SRC).map(s=>`<a href="${s[1]}">${s[0]}</a>`).join(', ')+'.';
+const gen=()=>{$('okt').textContent=$('okl').textContent='';if(!R)return;const v=i=>$('g-'+i).value.trim(),e={brand:v('brand'),mpn:v('mpn'),av:v('av'),con:v('con'),fee:v('fee')},er=[];
+const n=i=>{if(!v(i))return null;const x=money(v(i));if(isNaN(x))er.push({price:'Cijena mora biti broj.',ship:'Cijena dostave mora biti broj.'}[i]);return isNaN(x)?null:x},rg=i=>{const m=v(i).match(/^(\d{1,2})(?:\s*[-–]\s*(\d{1,2}))?$/);return m&&+(m[2]??m[1])>=+m[1]?[+m[1],+(m[2]??m[1])]:null};
+e.price=n('price');if(e.price===0){er.push('Cijena mora biti veća od nule.');e.price=null}e.ship=n('ship');e.gtin=v('gtin').replace(/[\s-]/g,'');if(e.gtin&&!gtinOk(e.gtin)){er.push('GTIN nije ispravan pa nije dodan.');e.gtin=''}
+e.hand=rg('hand');e.tran=rg('tran');if(e.ship!=null&&!(e.hand&&e.tran)){er.push('Za dostavu upiši i dane pripreme i dane prijevoza, npr. 0-1 i 1-3.');e.ship=null}else if(e.ship==null&&(v('hand')||v('tran'))&&!v('ship'))er.push('Za dostavu upiši i cijenu. Za besplatnu upiši 0.');
+if(v('ret')){if(/^\d{1,3}$/.test(v('ret'))&&+v('ret')>0)e.ret=+v('ret');else er.push('Rok za povrat mora biti broj dana.')}
+$('gerr').textContent=er.join(' ');
+$('gen').hidden=$('copyl').hidden=R.group;
+$('genp').textContent=R.group?'Proizvod ima varijante, pa svaka treba svoje podatke. Popis zadataka možeš predati osobi koja održava shop.':'Upiši samo podatke koje znaš. Prazna polja ne ulaze u kod. Novim blokom zamijeni postojeći Product, nemoj dodavati drugi.'+(R.conf=='cijena'?' Cijena je preuzeta iz oznaka: upiši točnu prije kopiranja.':'');
+$('ld').textContent=R.group?'Za proizvode s varijantama alat ne slaže gotov kod.':build(R,e,today());
+const b=R.checks.filter(c=>c.st=='bad');$('tasks').textContent=[`Provjera proizvoda: ${R.v.name||'bez naziva'}`,...(R.v.url?[R.v.url]:[]),...['u','p','j'].flatMap(k=>{const x=b.filter(c=>c.k==k);return x.length?['',KIND[k]+':',...x.map(c=>`- ${c.t}. ${c.d}`)]:[]}),...(b.length?[]:['','Nema propusta u kodu.'])].join('\n')};
+const KEY='provjera-proizvoda-v1',get=()=>Object.fromEntries(IDS.map(i=>[i,$(i).value])),put=o=>{if(o)for(const i of IDS)if(typeof o[i]=='string')$(i).value=o[i]};
+const hot=window.claude?.hot,small=()=>{const o=get();if(o.html.length>3e5)delete o.html;return o};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(get()))}catch{try{localStorage.removeItem(KEY)}catch{}}hot?.snapshot?.(small)};
+const wipe=()=>{for(const g of G)$('g-'+g).value=''};let tm=0;
+document.addEventListener('input',e=>{if(e.target.id=='file')return;if(/^g-/.test(e.target.id)){gen();save();return}clearTimeout(tm);tm=setTimeout(()=>{run();save()},250)});
+// novi proizvod: stari robots.txt i dopune iz primjera ne vrijede
+$('html').addEventListener('paste',()=>{const was=$('html').value;setTimeout(()=>{if($('html').value!==was)fresh(was)},0)});
+const fresh=was=>{wipe();if(was===S0.html){if($('robots').value===S0.robots)$('robots').value=''}};
+const load=async f=>{if(!f)return;const was=$('html').value,t=await f.text();$('html').value=t;fresh(was);$('url').value='';run();save()};
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+$('html').ondragover=e=>{e.preventDefault();$('html').classList.add('drag')};$('html').ondragleave=()=>$('html').classList.remove('drag');
+$('html').ondrop=e=>{$('html').classList.remove('drag');if(e.dataTransfer.files[0]){e.preventDefault();load(e.dataTransfer.files[0])}};
+$('clear').onclick=()=>{wipe();$('html').value=$('url').value=$('robots').value='';run();save();$('html').focus()};
+const sample=()=>{wipe();$('html').value=S0.html;S0.html=$('html').value;$('robots').value=S0.robots;$('url').value='';$('cat').value='gen'};
+$('sample').onclick=()=>{sample();run();save()};$('f').addEventListener('submit',e=>e.preventDefault());
+const copy=(id,o)=>async()=>{try{await navigator.clipboard.writeText($(id).textContent);$(o).textContent='Kopirano.'}catch{getSelection().selectAllChildren($(id));$(o).textContent='Tekst je označen, kopiraj ga tipkama Ctrl+C.'}};
+$('copyt').onclick=copy('tasks','okt');$('copyl').onclick=copy('ld','okl');
+const boot=d=>{sample();let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}put(o);put(d);run()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

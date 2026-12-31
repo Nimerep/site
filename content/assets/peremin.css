@@ -1513,3 +1513,72 @@ code {
   .featured-grid .post-card:is(:hover, :focus-within) img { transform: none; }
   .featured-grid .post-card:is(:hover, :focus-within) .post-thumb::before { transition: none; }
 }
+
+/* Tools directory, using the homepage hero and card styles. */
+.tools-index .hero-grid {
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1fr);
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+
+.tools-index .intro {
+  margin-top: 0;
+}
+
+.tools-section {
+  margin-top: clamp(2rem, 5vw, 4rem);
+}
+
+.tools-section h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.7rem, 4vw, 2.8rem);
+  line-height: 1.1;
+}
+
+.tools-section h2[id] {
+  scroll-margin-top: 8rem;
+}
+
+.tools-index .post-card {
+  display: flex;
+}
+
+.tools-card-link {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .55rem;
+  min-width: 0;
+  color: var(--ink);
+  text-decoration: none;
+  padding: clamp(1.1rem, 2.5vw, 1.65rem);
+}
+
+.tools-card-link:is(:hover, :focus-visible) {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tools-card-link h3 {
+  overflow-wrap: anywhere;
+}
+
+.tools-card-arrow {
+  margin-top: auto;
+  color: var(--accent);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+@media (max-width: 760px) {
+  .tools-index .hero-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}
+
+@media (max-width: 540px) {
+  .tools-section h2[id] {
+    scroll-margin-top: 12.5rem;
+  }
+}

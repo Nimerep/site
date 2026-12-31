@@ -462,6 +462,27 @@ def add_site_footer(dist: Path) -> None:
         path.write_text(html, encoding="utf-8")
 
 
+def add_tools_index(html_path: Path) -> None:
+    html = html_path.read_text(encoding="utf-8")
+    if 'class="portfolio-home tools-index"' in html:
+        return
+    template = Path(__file__).resolve().parents[1] / "templates/tools-index.html"
+    markup = template.read_text(encoding="utf-8")
+    html, count = re.subn(
+        r'(<main class="site-main">\s*<section class="page-shell">).*?(</section>\s*</main>)',
+        lambda match: f"{match[1]}\n{markup.rstrip()}\n{match[2]}",
+        html, count=1, flags=re.DOTALL,
+    )
+    if count != 1:
+        raise ValueError(f"Cannot insert tools directory into {html_path}")
+    html = html.replace(
+        '<a class="nav-cta nav-cta-primary" href="/alati/">',
+        '<a class="nav-cta nav-cta-primary" href="/alati/" aria-current="page">',
+        1,
+    )
+    html_path.write_text(html, encoding="utf-8")
+
+
 def process(content: Path, dist: Path) -> None:
     shutil.rmtree(dist / "tags", ignore_errors=True)
 
@@ -517,6 +538,14 @@ def process(content: Path, dist: Path) -> None:
             person = json.loads(person_schema.read_text(encoding="utf-8"))
             add_credential_schema(person, credentials)
             person_schema.write_text(json.dumps(person, ensure_ascii=False, indent=2) + '\n', encoding="utf-8")
+    if (content / "alati/index.md").is_file():
+        add_tools_index(dist / "alati/index.html")
+    for tool in sorted((content / "lab").glob("*/index.html")):
+        route = tool.parent.relative_to(content).as_posix()
+        if not (dist / route / "index.html").is_file():
+            raise FileNotFoundError(f"Missing tool page {route}")
+        if route != "lab/hypeometar":
+            sitemap_pages.append((absolute_url(f"{route}/"), None))
     sitemap_pages.append((absolute_url("lab/hypeometar/"), None))
     sitemap_pages = sorted(set(sitemap_pages), key=lambda item: (item[0] != BASE_URL, item[0]))
     write_sitemap(dist, sitemap_pages)

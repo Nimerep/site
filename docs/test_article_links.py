@@ -1,5 +1,6 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from shutil import copytree
 import json, re
 from postprocess_seo import frontmatter, process
 root=Path(__file__).resolve().parents[1]
@@ -15,11 +16,26 @@ with TemporaryDirectory() as folder:
         credentials = '<!-- peremin-credentials -->' if d.get('type') == 'page' else ''
         p.write_text('<html><head>'+site_schema+'</head><body><main><article class="article-shell"><header class="article-header"><h1>Title</h1></header><div class="article-body"><p>Keep body</p>'+body_links+'</div><aside class="related-posts"><h2>Povezani članci</h2><ul><li>Automatic</li></ul></aside></article>'+credentials+'</main></body></html>',encoding='utf-8')
     (dist/'index.html').write_text('<html><head></head><body></body></html>',encoding='utf-8')
+    (dist/'alati/index.html').write_text(
+        '<html><body><nav><a class="nav-cta nav-cta-primary" href="/alati/">Alati</a></nav>'
+        '<main class="site-main"><section class="page-shell"><div class="page-prose"><h1>Alati</h1></div><section><h2>About</h2></section><div class="page-prose"></div></section></main></body></html>',
+        encoding='utf-8',
+    )
+    copytree(root/'content/lab', dist/'lab')
     # Widget integrations have their own tests; these fixtures exercise the shared SEO output.
     import postprocess_seo
     postprocess_seo.add_webshop_selector=lambda p:None
     postprocess_seo.add_eu_launch_planner=lambda p:None
     process(root/'content',dist)
+    tools = (dist/'alati/index.html').read_text(encoding='utf-8')
+    sitemap = (dist/'sitemap.xml').read_text(encoding='utf-8')
+    assert tools.count('<h1 ') == 1 and '<h2>About</h2>' not in tools
+    assert 'href="/alati/" aria-current="page"' in tools
+    assert tools.count('class="post-card-body tools-card-link"') == 7
+    assert '/alati/</loc>' in sitemap
+    for tool in (dist/'lab').glob('*/index.html'):
+        url = '/' + tool.parent.relative_to(dist).as_posix() + '/'
+        assert f'href="{url}"' in tools and f'{url}</loc>' in sitemap
     visible=[]
     for src in (root/'content').glob('*/index.md'):
         d=frontmatter(src)

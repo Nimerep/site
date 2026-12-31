@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="hr"><head><meta charset="utf-8">
+<title>Planer testova za mali promet</title>
+<meta name="description" content="Procijeni imaš li dovoljno posjeta za A/B test, koliko bi trajao i što možeš napraviti s manjim uzorkom.">
+<link rel="canonical" href="https://www.peremin.com/lab/planer-testova-za-mali-promet/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;650;850&display=swap">
+<style>
+:root{--bg:#0a1013;--ink:#f2f7f4;--mut:#a7b9b4;--line:#2a3d3b;--field:#111a1e;--accent:#a7f878;--red:#ff8a7a;--wash:#192728;--grey:#5c716d;--onaccent:#101811}
+body{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>div{max-width:1240px;margin:auto}
+.wash{background:var(--wash)}
+h1{font-size:clamp(20px,2.4vw,26px);line-height:1.2;margin:0 0 4px;font-weight:650}
+h2{font-size:clamp(26px,3.4vw,36px);line-height:1.1;margin:0 0 12px;font-weight:650;text-wrap:balance}
+h3{font-size:18px;line-height:1.3;margin:0 0 6px;font-weight:650}
+p{margin:0 0 12px;max-width:68ch}.mut,small{color:var(--mut);font-size:14px}
+a{color:var(--accent)}
+.top{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(24px,4vw,64px);margin-top:28px!important}
+form{display:grid;gap:16px;align-content:start}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px;align-items:end}
+label{display:block;font-size:15px;line-height:1.35}
+input:not([type=checkbox]),select{display:block;width:100%;height:44px;margin-top:5px;padding:0 10px;font:16px Inter,system-ui,"Segoe UI",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--mut);border-radius:10px}
+input[aria-invalid=true]{border:2px solid var(--red)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button{min-height:44px;padding:8px 16px;font:650 15px Inter,system-ui,"Segoe UI",sans-serif;border:1px solid var(--accent);border-radius:10px;background:none;color:var(--accent);cursor:pointer}
+button.main{background:var(--accent);color:var(--onaccent)}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:650}summary::before{content:"+";width:1.2em}details[open]>summary::before{content:"−"}
+#err{color:var(--red);font-weight:650;margin:0}#err:empty{display:none}
+#verdict{font-size:clamp(32px,4.4vw,50px);line-height:1.05;margin:0 0 14px;font-weight:650;text-wrap:balance}
+#why{font-size:17px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.figs b{display:block;font-size:clamp(23px,2.8vw,32px);line-height:1.15}.figs span{font-size:14px;line-height:1.35;display:block;color:var(--mut)}
+.plot{position:relative;margin-top:24px}svg{display:block;width:100%;height:340px;overflow:visible}svg text{font:14px Inter,system-ui,"Segoe UI",sans-serif;fill:var(--ink)}svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px}svg .m{stroke:none;fill:var(--mut);font-size:13px}
+#tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--bg);font-size:14px;line-height:1.35;padding:7px 10px;border-radius:10px;width:180px}
+.opt{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 118px;gap:6px 24px;align-items:center;padding:16px 0;border-top:1px solid var(--grey)}
+.bar{position:relative;height:16px}.bar i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0}.bar i.no{background:var(--grey)}.bar u{position:absolute;top:-7px;bottom:-7px;width:2px;background:var(--red)}
+.opt p{margin:0;font-size:14px;color:var(--mut)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px)}
+[hidden]{display:none!important}.dots{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px;max-width:480px;margin:18px 0 14px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--accent)}.dots i.n{background:none;border:2px solid var(--grey)}.dots i.x{background:var(--red);border-radius:0}
+.key{list-style:none;padding:0;margin:0 0 18px}.key li{padding:3px 0}.key b{display:inline-block;min-width:2.2em}
+.chk{display:flex;gap:14px;padding:13px 0;border-top:1px solid var(--line);align-items:flex-start;cursor:pointer}.chk input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--red)}.chk span{color:var(--mut);display:block}
+.big{font-size:clamp(20px,2.3vw,25px);line-height:1.3;font-weight:650}
+pre{white-space:pre-wrap;font:15px/1.55 Inter,system-ui,"Segoe UI",sans-serif;margin:0 0 18px;max-width:78ch;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;max-width:520px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 12px 7px 0;border-bottom:1px solid var(--line)}th{font-size:14px}
+@media(max-width:860px){.top,.split{grid-template-columns:minmax(0,1fr)}.out{order:-1}}
+@media(max-width:600px){.opt{grid-template-columns:minmax(0,1fr) 118px}.opt .bar{grid-column:1/-1;grid-row:2}.figs{gap:12px}.figs span{font-size:13px}svg{height:300px}.dots{gap:4px}}
+h2,#verdict{font-weight:850;letter-spacing:-.035em}.figs b{font-weight:850;letter-spacing:-.03em}h1{font-weight:850;letter-spacing:-.02em}#vis,#buy,#up,#max,input:not([type=checkbox]),select{border-color:var(--grey)}#tip{background:var(--ink);color:var(--bg)}
+
+.tools-back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: .35rem; color: #7de8c5; font-weight: 700; text-decoration: none }
+.tools-back:is(:hover, :focus-visible) { text-decoration: underline }
+</style></head><body>
+<header class="band"><div><a class="tools-back" href="/alati/">← Svi alati</a>
+<h1>Planer testova za mali promet</h1>
+<p class="mut" style="margin:0">Ima li A/B test smisla za tvoj web shop, koliko bi trajao i što napraviti ako nema dovoljno posjeta. Sve se računa u tvom pregledniku.</p></div>
+<div class="top">
+<form id="f" novalidate>
+<label for="type">Što mijenjaš?<select id="type"><option value="design">Dizajn, tekst ili raspored</option><option value="offer">Ponudu, cijenu ili dostavu</option><option value="info">Dodajem informaciju koja nedostaje</option><option value="fix">Popravljam nešto što ne radi</option></select></label>
+<div class="two">
+<label for="vis">Posjetitelja tjedno na toj stranici<input id="vis" inputmode="decimal" value="1500"></label>
+<label for="buy">Kupnji tjedno od tih posjetitelja<input id="buy" inputmode="decimal" value="30"></label>
+<label for="up">Očekivani rast, %<input id="up" inputmode="decimal" value="20"></label>
+<label for="max">Najviše tjedana za test<input id="max" inputmode="numeric" value="8"></label></div>
+<small>Rast je relativan: s konverzije 2% na 2,4% je 20%. Upiši korisnike, ne sesije. Početne brojke su primjer.</small>
+<p id="err" role="alert"></p>
+<details id="d1"><summary>Koraci prije kupnje i zarada</summary><div class="two">
+<label for="cart">Dodavanja u košaricu tjedno<input id="cart" inputmode="decimal" value="120"></label>
+<label for="chk">Početaka naplate tjedno<input id="chk" inputmode="decimal" value="60"></label>
+<label for="aov">Prosječna narudžba, €<input id="aov" inputmode="decimal" value="55"></label>
+<label for="mar">Marža, %<input id="mar" inputmode="decimal" value="35"></label>
+<label for="cost">Trošak izrade i testa, €<input id="cost" inputmode="decimal" value="400"></label></div>
+<p class="mut" style="margin-top:10px">Košarica i naplata broje posjetitelje koji su došli do tog koraka. Ako ih nemaš, ostavi prazno.</p></details>
+<details id="d2"><summary>Postavke testa</summary><div class="two">
+<label for="met">Glavna mjera<select id="met"><option value="buy">Kupnja</option><option value="chk">Početak naplate</option><option value="cart">Dodavanje u košaricu</option></select></label>
+<label for="var">Verzija, s postojećom<select id="var"><option>2</option><option>3</option><option>4</option></select></label>
+<label for="conf">Pouzdanost<select id="conf"><option value="95">95%</option><option value="90">90%</option><option value="80">80%</option></select></label>
+<label for="pow">Snaga testa<select id="pow"><option value="80">80%</option><option value="90">90%</option><option value="70">70%</option></select></label>
+<label for="share">Dio prometa u testu, %<input id="share" inputmode="decimal" value="100"></label>
+<label for="ret">Posjetitelja koji se vraćaju, %<input id="ret" inputmode="decimal" value="15"></label></div>
+<p class="mut" style="margin-top:10px">Povratnici su već u testu pa ne povećavaju uzorak. Od 15% kreni samo ako nemaš svoj podatak.</p></details>
+<div><button type="button" id="reset">Vrati primjer</button></div>
+</form>
+<div class="out"><div aria-live="polite"><p id="verdict"></p><p id="why"></p></div>
+<div class="figs" id="figs"></div>
+<div class="plot"><h3>Najmanji rast koji test može pouzdano otkriti</h3><svg id="svg" role="img" aria-label="Najmanji mjerljivi rast prema trajanju testa; vrijednosti su u tablici ispod"></svg><div id="tip" hidden></div></div>
+<details id="d3"><summary>Graf kao tablica</summary><table><thead><tr><th>Trajanje</th><th>Posjetitelja po verziji</th><th>Najmanji rast</th></tr></thead><tbody id="tb"></tbody></table></details>
+</div></div></header>
+
+<section class="band wash"><div><h2>Što skraćuje test</h2><p id="optintro"></p><div id="opts"></div></div></section>
+
+<section class="band"><div class="split"><div><h2 id="dotsh"></h2><p id="dotsp"></p><div class="dots" id="dots" aria-hidden="true"></div><ul class="key" id="key"></ul></div>
+<div><h2>Tri zamke kratkog testa</h2><h3>Pobjednik izgleda bolje nego što jest</h3><p id="t1"></p><h3>Prerano zaustavljanje</h3><p id="t2"></p><h3>„Nema razlike” nije dokaz</h3><p id="t3"></p></div></div></section>
+
+<section class="band wash"><div class="split"><div><h2>Ako ne testiraš, prvo pronađi prepreku</h2><p>Prođi kupnju na mobitelu i označi gdje zapinje. Pet provjera iz članka <a href="https://www.peremin.com/kako-poboljsati-konverziju-webshopa-s-malo-prometa/">Kako poboljšati konverziju webshopa s malo prometa</a>.</p><div id="checks"></div><p class="big" id="first" style="margin-top:18px" aria-live="polite"></p></div>
+<div><h2>Koliko narudžbi je stvarna promjena</h2><p class="big" id="ba1"></p><p id="ba2"></p><p id="ba3"></p><h3>Koliko promjena vrijedi</h3><p id="money"></p></div></div></section>
+
+<section class="band"><div><h2>Tvoj plan</h2><pre id="plan"></pre><button type="button" class="main" id="copy">Kopiraj plan</button> <span id="copied" role="status"></span>
+<details id="d4" style="margin-top:24px"><summary>Kako računa i gdje griješi</summary>
+<p>Uzorak je dvostrani test razlike dviju stopa u normalnoj aproksimaciji. Za rast s 2% na 2,4%, uz pouzdanost 95% i snagu 80%, daje oko 21.100 posjetitelja po verziji. Kad je verzija više od dvije, pouzdanost se strože dijeli na broj usporedbi (Bonferroni).</p>
+<p>Planer traži barem 10 očekivanih konverzija po verziji, jer je ispod toga aproksimacija neupotrebljiva. Računica pretpostavlja stabilan promet i jednaku podjelu, a sezonu, akcije i promjene oglasa ne vidi. Najkraće preporučeno trajanje je dva puna tjedna, da test obuhvati različite dane.</p>
+<p>AI simulacija kupaca može pomoći odabrati ideju za test, ali ne zamjenjuje posjetitelje u ovom izračunu. Više u članku <a href="https://www.peremin.com/besplatno-ab-testiranje-s-umjetnom-inteligencijom-ai-llm/">o A/B testiranju s umjetnom inteligencijom</a>.</p></details></div></section>
+<script>
+{
+/*MATH*/
+const phi=x=>Math.exp(-(x**2)/2)/Math.sqrt(2*Math.PI);
+const lg=x=>{const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-.000005395239384953];let y=x,t=x+5.5,s=1.000000000190015;t-=(x+.5)*Math.log(t);for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)};
+// Normalna razdioba: red za sredinu, verižni razlomak za rep
+const cdf=x=>{const a=Math.abs(x);let q;if(a<3){let s=a,t=a;for(let i=1;i<60;i++){t*=a*a/(2*i+1);s+=t}q=.5-phi(a)*s}else{let f=0;for(let i=60;i;i--)f=i/(a+f);q=phi(a)/(a+f)}return x>0?1-q:q};
+const inv=p=>{let a=-9,b=9;for(let i=0;i<70;i++){const m=(a+b)/2;cdf(m)<p?a=m:b=m}return (a+b)/2};
+const zcrit=s=>inv(1-(1-s.conf/100)/(s.var-1)/2);
+// Ispod 10 očekivanih konverzija po verziji aproksimacija nije upotrebljiva
+const need=(p,r,s)=>{const q=p*(1+r);return q>=1?Infinity:Math.max(10/p,(zcrit(s)+inv(s.pow/100))**2*(p*(1-p)+q*(1-q))/((q-p)**2))};
+const users=(w,s)=>s.vis*s.share/100*(1+(w-1)*(1-s.ret/100))/s.var;
+const weeks=(n,s)=>{const a=n*s.var/(s.vis*s.share/100);return Math.max(1,Math.ceil(1+(a-1)/(1-s.ret/100)-1e-9))};
+const mde=(p,n,s)=>{if(n*p<10)return Infinity;const z=(zcrit(s)+inv(s.pow/100))**2,top=(1/p-1)*.999999,ok=r=>{const q=p*(1+r);return z*(p*(1-p)+q*(1-q))/((q-p)**2)<=n};if(!ok(top))return Infinity;let a=0,b=top;for(let i=0;i<60;i++){const m=(a+b)/2;ok(m)?b=m:a=m}return b};
+const odds=(p,r,n,s)=>{const q=p*(1+r),t=(q-p)/Math.sqrt((p*(1-p)+q*(1-q))/n),c=zcrit(s),win=1-cdf(c-t),lose=cdf(-c-t);return{win,lose,none:1-win-lose,lead:cdf(t),blow:(t*win+phi(c-t))/win/t}};
+// Rizik lažnog pobjednika uz tjedne provjere (simulacija s fiksnim početkom)
+const memo={};const peek=(w,s)=>{const k=[w,s.conf,s.ret].join();if(memo[k])return memo[k];let sd=12345,hit=0;const rnd=()=>{sd=sd+0x6D2B79F5|0;let t=Math.imul(sd^sd>>>15,1|sd);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},c=inv(1-(1-s.conf/100)/2),N=20000;
+for(let i=0;i<N;i++){let x=0,v=0;for(let j=0;j<w;j++){const d=j?1-s.ret/100:1;x+=Math.sqrt(-2*Math.log(1-rnd())*d)*Math.cos(6.283185307179586*rnd());v+=d;if(Math.abs(x)>c*Math.sqrt(v)){hit++;break}}}return memo[k]=hit/N};
+// Uobičajeni raspon za Poissonov broj narudžbi
+const range=l=>{let c=0,lo=-1;for(let k=0;;k++){c+=Math.exp(k*Math.log(l)-l-lg(k+1));if(lo<0&&c>=.025)lo=k;if(c>=.975||k>l+12*Math.sqrt(l)+20)return[lo,k]}};
+// Najmanji broj narudžbi poslije koji nadilazi slučaj, uz jednako dugo razdoblje prije
+const tail=(a,b)=>{const n=a+b;let s=0;for(let k=a;k<=n;k++){const t=Math.exp(lg(n+1)-lg(k+1)-lg(n-k+1)-n*Math.LN2);s+=t;if(t<1e-14&&k>n/2)break}return s};
+const after=b=>{let lo=b,hi=b+Math.ceil(8*Math.sqrt(b+1))+12;while(hi-lo>1){const m=lo+hi>>1;tail(m,b)<=.025?hi=m:lo=m}return hi};
+/*END*/
+const $=i=>document.getElementById(i),ids=['type','vis','buy','up','max','cart','chk','aov','mar','cost','met','var','conf','pow','share','ret'];
+const nf=(x,d=0)=>x.toLocaleString('hr-HR',{maximumFractionDigits:d,useGrouping:'always'}),pc=(x,d)=>nf(x*100,d??(x<.1?1:0))+'%';
+const pl=(n,a,b,c)=>nf(n)+' '+(n%10==1&&n%100!=11?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c);
+const wk=n=>n>104?'više od 2 godine':pl(n,'tjedan','tjedna','tjedana'),ord=n=>pl(n,'narudžba','narudžbe','narudžbi');
+const num=v=>{v=v.trim().replace(/\s/g,'');if(/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(v))v=v.replace(/\./g,'');v=v.replace(',','.');return v===''?null:/^\d+(\.\d+)?$/.test(v)?+v:NaN};
+const name={buy:'kupnja',chk:'početak naplate',cart:'dodavanje u košaricu'},dat={buy:'kupnju',chk:'početak naplate',cart:'dodavanje u košaricu'};
+const checks=[['pay','Plaćanje na mobitelu','Probna narudžba može se dovršiti od odabira proizvoda do plaćanja.','popravi plaćanje na mobitelu. Dok ne radi, ostale promjene ne mogu pomoći.'],['ship','Dostava','Cijena i rok vide se prije početka naplate.','pokaži cijenu i rok dostave prije naplate.'],['prod','Informacije o proizvodu','Lako se nađu veličina, kompatibilnost i sadržaj paketa.','dodaj podatke o proizvodu koji nedostaju za odluku.'],['trust','Povjerenje','Lako se nađu kontakt, uvjeti povrata i podaci trgovca.','istakni kontakt, povrat i podatke trgovca.'],['help','Podrška','Kupci prije kupnje ne postavljaju stalno isto pitanje.','odgovori na pitanje koje se ponavlja tamo gdje ga kupci postavljaju.']];
+$('checks').innerHTML=checks.map(c=>`<label class="chk" for="c-${c[0]}"><input type="checkbox" id="c-${c[0]}"><div><b>${c[1]}: zapinje</b><span>Provjera: ${c[2]}</span></div></label>`).join('');
+const all=[...ids,...checks.map(c=>'c-'+c[0])],val=e=>e.type=='checkbox'?e.checked:e.value,get=()=>Object.fromEntries(all.map(i=>[i,val($(i))])),put=o=>{for(const i of all)if(o&&i in o){const e=$(i);if(e.type=='checkbox')e.checked=!!o[i];else{const old=e.value;e.value=o[i];if(e.value!==String(o[i]))e.value=old}}};
+const start0=get();let view=null;
+
+const read=()=>{const s={type:$('type').value,met:$('met').value},bad={};
+for(const i of ids.filter(i=>i!='type'&&i!='met'))s[i]=num($(i).value);
+const rule=(i,ok,m)=>{if(!ok&&!bad[i])bad[i]=m};
+rule('vis',s.vis>=1,'Upiši broj posjetitelja tjedno.');rule('buy',s.buy>0,'Upiši barem jednu kupnju tjedno, može i prosjek poput 0,5.');rule('buy',!(s.buy>=s.vis),'Kupnji mora biti manje nego posjetitelja.');
+rule('up',s.up>0,'Upiši očekivani rast veći od 0%.');rule('max',Number.isInteger(s.max)&&s.max>=2&&s.max<=52,'Trajanje mora biti cijeli broj od 2 do 52 tjedna.');
+for(const i of['cart','chk'])rule(i,s[i]===null||s[i]>=s.buy&&s[i]<s.vis,'Koraka prije kupnje mora biti barem koliko i kupnji, a manje nego posjetitelja.');
+rule('chk',s.chk===null||s.cart===null||s.chk<=s.cart,'Početaka naplate ne može biti više nego dodavanja u košaricu.');
+if(s.met!='buy')rule(s.met,s[s.met]!==null,'Za odabranu glavnu mjeru upiši tjedni broj.');
+for(const i of['aov','cost'])rule(i,s[i]===null||s[i]>=0,'Iznos mora biti broj.');rule('mar',s.mar===null||s.mar>=0&&s.mar<=100,'Marža mora biti između 0% i 100%.');
+rule('share',s.share>0&&s.share<=100,'Dio prometa mora biti između 0% i 100%.');rule('ret',s.ret!==null&&s.ret>=0&&s.ret<=90,'Udio povratnika mora biti od 0% do 90%.');
+if(!Object.keys(bad).length){s.p=s[s.met]/s.vis;rule('up',s.p*(1+s.up/100)<1,'Uz toliki rast stopa bi prešla 100%.')}
+return{s,bad}};
+
+const calc=()=>{const{s,bad}=read();for(const i of ids)$(i).setAttribute('aria-invalid',i in bad);
+const e=Object.keys(bad);$('err').textContent=e.length?bad[e[0]]:'';
+if(e.length){for(const i of e)$(i).closest('details')?.setAttribute('open','');$('verdict').textContent='Provjeri unos';$('why').textContent=bad[e[0]]+' Rezultati ispod vrijede za zadnji ispravan unos.';return}
+const r=s.up/100,n=need(s.p,r,s),w=weeks(n,s),run=Math.max(2,w),nm=users(s.max,s),m=mde(s.p,nm,s),o=odds(s.p,r,nm,s);
+// prilagodbe, svaka zasebno
+const opts=[],add=(t,d,set)=>{const q={...s,...set};q.p=q[q.met]/q.vis;if(q.p*(1+q.up/100)<1)opts.push({t,d,set,w:Math.max(2,weeks(need(q.p,q.up/100,q),q))})};
+if(s.var>2)add('Testiraj samo jednu novu verziju','Promet se dijeli na dva dijela.',{var:2});
+if(s.share<100)add('Uključi sav promet','Svi posjetitelji stranice ulaze u test.',{share:100});
+for(const i of['chk','cart'])if(s[i]!==null&&s[i]>s[s.met])add('Mjeri '+dat[i],'Češći korak, uz isti relativni rast. Ne dokazuje da je kupnji više.',{met:i});
+add('Testiraj odvažniju promjenu',`Ideja koja realno može donijeti ${nf(s.up*2,1)}%, ne samo druga boja gumba.`,{up:s.up*2});
+if(s.conf>90)add('Prihvati pouzdanost 90%','Lažna razlika pojavi se u 10 umjesto 5 od 100 testova bez učinka.',{conf:90});
+const can=opts.filter(x=>x.w<=s.max).sort((a,b)=>a.w-b.w),fits=run<=s.max,fix=s.type=='fix';
+$('verdict').textContent=fix?'Popravi odmah, test ti ne treba':fits?'Test ima smisla':can.length?'Ovaj test je predug, ali može se skratiti':'Ne pokreći ovaj A/B test';
+const base=`Za rast od ${nf(s.up,1)}% treba ti ${w>104?'više od 2 godine':wk(run)}, a imaš ${wk(s.max)}.`;
+$('why').textContent=fix?'Kvar ne treba dokazivati na kupcima. Popravi ga, provjeri probnom narudžbom i prati pogreške. Izračun ispod vrijedi ako ipak želiš izmjeriti učinak.':fits?`Pusti ga ${wk(run)} i ne zaustavljaj ranije. Ako je stvarni rast barem ${nf(s.up,1)}%, otkrit ćeš ga u otprilike ${s.pow} od 100 takvih testova.`:can.length?`${base} Najkraća prilagodba: ${can[0].t[0].toLowerCase()+can[0].t.slice(1)} (${wk(can[0].w)}).`:`${base} Ni jedna pojedinačna prilagodba ne stane u rok. ${s.type=='info'?'Dodaj informaciju i prati pitanja kupaca.':s.type=='offer'?'Kod ponude prvo izračunaj isplativost, a zatim prati narudžbe i maržu.':'Kreni od prepreka koje možeš izravno provjeriti.'}`;
+$('figs').innerHTML=[[nf(Math.ceil(n)),'posjetitelja po verziji'],[w>104?'> 2 god.':wk(run),'potrebno trajanje'],[m==Infinity?'nijedan':'+'+pc(m,m<.1?1:0),`najmanji rast koji vidiš za ${wk(s.max)}`]].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+$('tb').innerHTML=[...new Set([2,4,8,12,26,52,s.max])].sort((a,b)=>a-b).map(x=>{const u=users(x,s),d=mde(s.p,u,s);return`<tr><td>${wk(x)}</td><td>${nf(Math.floor(u))}</td><td>${d==Infinity?'nije mjerljivo':'+'+pc(d)}</td></tr>`}).join('');
+// trake
+for(let i=opts.length;i--;)if(opts[i].w>=run&&run<=104)opts.splice(i,1);
+const top=Math.max(s.max*2.5,4);$('optintro').textContent=`Svaka prilagodba izračunata je zasebno. Crvena crta je tvoj rok od ${wk(s.max)}. Sada test traje ${wk(run)}.${opts.length?'':' Kraće od toga ne preporučujem.'}`;
+view={s,r,w,m,opts};
+$('opts').innerHTML=opts.map((x,i)=>`<div class="opt"><div><h3>${x.t}</h3><p>${x.d}</p></div><div class="bar"><i class="${x.w<=s.max?'':'no'}" style="width:${Math.min(100,x.w/top*100)}%"></i><u style="left:${s.max/top*100}%"></u></div><div><b>${wk(x.w)}</b><br><button type="button" data-o="${i}" aria-label="Primijeni: ${x.t}">Primijeni</button></div></div>`).join('');
+// 100 testova
+const win=Math.round(o.win*100),lose=Math.round(o.lose*100),none=100-win-lose;
+$('dotsh').textContent=`Od 100 ovakvih testova ${pl(win,'potvrdi','potvrde','potvrdi')} da je nova verzija bolja`;
+$('dotsp').textContent=`Pretpostavka: nova verzija stvarno donosi ${nf(s.up,1)}%, a svaki test traje ${wk(s.max)}.`;
+const few=nm*s.p<10;if(few){$('dotsh').textContent='Prerijetko za izračun pouzdanosti';$('dotsp').textContent=`Za ${wk(s.max)} očekuješ manje od 10 konverzija po verziji. Tada jedna ili dvije slučajne kupnje mogu okrenuti rezultat.`}
+$('dots').hidden=$('key').hidden=few;$('dots').innerHTML='<i></i>'.repeat(win)+'<i class="n"></i>'.repeat(none)+'<i class="x"></i>'.repeat(lose);
+$('key').innerHTML=`<li><b>${win}</b> potvrđuje bolju verziju (puni krug)</li><li><b>${none}</b> završi bez odgovora (prazan krug)</li>${lose?`<li><b>${lose}</b> proglasi bolju verziju lošijom (kvadrat)</li>`:''}`;
+$('t1').textContent=few?'Kad je kupnji ovako malo, značajna razlika moguća je samo ako je izmjereni rast golem. Takvoj brojci ne vjeruj.':o.blow>1.1?`Uz ${wk(s.max)} testa, značajan pobjednik u prosjeku pokaže rast od ${nf(s.up*o.blow)}%, iako je stvarni ${nf(s.up,1)}%. Ne planiraj prihod prema toj brojci.`:'Uz ovoliko prometa izmjereni rast pobjednika u prosjeku je blizu stvarnog.';
+$('t2').textContent=`Ako rezultat provjeravaš svaki tjedan i staneš na prvoj značajnoj razlici, rizik lažne razlike u jednoj usporedbi raste s ${100-s.conf}% na oko ${pc(peek(s.max,s),0)} tijekom ${pl(s.max,'tjedna','tjedna','tjedana')}.`;
+$('t3').textContent=`Neuvjerljiv test ne znači da promjena ne radi. ${few?'':`Ako samo odabereš verziju s boljim rezultatom, u ovom primjeru pogodiš bolju u ${pc(o.lead,0)} slučajeva${s.var>2?' (za jednu usporedbu)':''}. To može biti dovoljno za jeftinu promjenu koju lako vratiš.`}`;
+// prije i poslije
+const four=Math.max(1,Math.round(s.buy*4)),[a,b]=range(s.buy),aft=after(four);
+$('ba1').textContent=`Uz prosjek od ${nf(s.buy,1)} tjedno, broj narudžbi u normalnom tjednu kreće se od ${nf(a)} do ${nf(b)}.`;
+$('ba2').textContent=`Ako ih je u 4 tjedna prije promjene bilo ${nf(four)}, tek ${nf(aft)} ili više u sljedeća 4 tjedna (+${pc(aft/four-1,0)}) teško je objasniti slučajem.`;
+$('ba3').textContent='Ni to ne dokazuje da je zaslužna tvoja promjena. Usporedi iste izvore prometa, bez akcije ili blagdana u samo jednom razdoblju.';
+let money='Upiši prosječnu narudžbu i maržu za procjenu.';if(s.aov!==null&&s.mar!==null){const g=s.buy*r*s.aov*s.mar/100*52/12;money=`Rast kupnji od ${nf(s.up,1)}% donio bi oko ${nf(g)} € bruto dobiti mjesečno.${s.cost&&g?` Trošak od ${nf(s.cost)} € vratio bi se za ${g*60<s.cost?'više od 5 godina':s.cost<g?'manje od mjesec dana':'oko '+nf(s.cost/g,1)+' mjeseci'}.`:''}${s.met!='buy'?' To vrijedi samo ako se rast ranijeg koraka prenese do kupnje.':''}`}
+$('money').textContent=money;
+const hit=checks.find(c=>$('c-'+c[0]).checked);$('first').textContent=hit?'Prvo '+hit[3]:'Kad označiš gdje zapinje, ovdje će pisati što prvo riješiti.';
+const lowN=n!=Infinity&&n*s.p<20;
+$('plan').textContent=(fits&&!fix?[`Odluka: pokrećem A/B test.`,`Glavna mjera: ${name[s.met]}, sada ${pc(s.p,2)}.`,`Očekujem: rast od ${nf(s.up,1)}%, na ${pc(s.p*(1+r),2)}.`,`Uzorak: ${nf(Math.ceil(n))} posjetitelja po verziji, ${s.var} verzije.`,`Trajanje: ${wk(run)}, bez ranijeg zaustavljanja.`,`Postavke: pouzdanost ${s.conf}%, snaga ${s.pow}%.`,`Ako je razlika značajna u korist nove verzije, uvodim je. Ako nije, zapisujem da test nije dao odgovor i odlučujem prema trošku i riziku promjene.`,...(lowN?['Oprez: očekujem manje od 20 konverzija po verziji pa je izračun grub.']:[]),...(s.met!='buy'?['Uz glavnu mjeru pratim i kupnje, jer raniji korak ne dokazuje veću prodaju.']:[])]
+:[fix?'Odluka: popravljam odmah, bez A/B testa.':`Odluka: ne pokrećem A/B test u ovom obliku. Trajao bi ${wk(run)}, a imam ${wk(s.max)}.`,...(!fix&&can.length?[`Mogući test: ${can[0].t[0].toLowerCase()+can[0].t.slice(1)}, ${wk(can[0].w)}.`]:[]),hit?'Prvo '+hit[3]:'Prvo: prolazim kupnju na mobitelu i bilježim gdje zapinje.','Mijenjam jednu stvar i zapisujem datum, razlog i očekivani rezultat.',`Pratim 4 tjedna: završene kupnje, pogreške i pitanja kupaca. Usporedba: ${ord(four)} u 4 tjedna prije.`,`Dok ih u 4 tjedna nema barem ${nf(aft)}, rast smatram mogućim slučajem.`]).join('\n');
+draw()};
+
+const draw=()=>{if(!view)return;const{s,r,w,m}=view,W=$('svg').clientWidth,H=$('svg').clientHeight,L=46,R=12,T=14,B=44;if(!W)return;
+const X=Math.max(12,Math.ceil(s.max*1.5),w<=52?w+3:0),fin=m==Infinity?r*3:m,Y=Math.max(r*2,fin*1.7),x=v=>L+(v-1)/(X-1)*(W-L-R),y=v=>T+(1-v/Y)*(H-T-B),pts=[];
+for(let i=0;i<=120;i++){const v=1+i/120*(X-1),d=mde(s.p,users(v,s),s);if(d<=Y)pts.push([x(v),y(d)])}
+const raw=Y/4,mag=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].find(k=>k*mag>=raw)*mag,ty=[];for(let v=0;v<=Y;v+=st)ty.push(v);
+const xs=[1,2,4,5,8,10,13,26].find(k=>(X-1)/k<=W/75),tx=[];for(let v=xs==1?1:xs;v<=X;v+=xs)tx.push(v);
+const line=pts.map(p=>p.map(q=>q.toFixed(1)).join()).join(' '),mx=x(s.max),right=mx>W*.6;
+$('svg').innerHTML=ty.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text class="m" x="${L-8}" y="${y(v)+4}" text-anchor="end">${pc(v,Y<.1?1:0)}</text>`).join('')+tx.map(v=>`<text class="m" x="${x(v)}" y="${H-24}" text-anchor="middle">${v}</text>`).join('')+`<text class="m" x="${W-R}" y="${H-4}" text-anchor="end">tjedana testa</text>`
++(pts.length>1?`<polygon points="${pts[0][0]},${T} ${line} ${W-R},${T}" fill="var(--wash)"/><polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`:'')
++`<line x1="${L}" x2="${W-R}" y1="${y(r)}" y2="${y(r)}" stroke="var(--red)" stroke-width="2"/><text x="${L+6}" y="${y(r)+19}">očekuješ ${nf(s.up,1)}%</text>`
++`<line x1="${mx}" x2="${mx}" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-dasharray="3 4"/><text x="${mx+(right?-8:8)}" y="${T+14}" text-anchor="${right?'end':'start'}">tvoj rok</text>`
++(m<=Y?`<circle cx="${mx}" cy="${y(m)}" r="6" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/><text x="${mx+11}" y="${y(m)-9}">+${pc(m)}</text>`:'')
++`<line id="cur" y1="${T}" y2="${H-B}" stroke="var(--mut)" visibility="hidden"/>`;
+$('svg').onpointermove=e=>{const px=e.clientX-$('svg').getBoundingClientRect().left,v=Math.min(X,Math.max(1,Math.round(1+(px-L)/(W-L-R)*(X-1)))),d=mde(s.p,users(v,s),s),t=$('tip');t.hidden=false;t.textContent=`${wk(v)}: ${d==Infinity?'nije mjerljivo':'od +'+pc(d)}, ${nf(Math.floor(users(v,s)))} posjetitelja po verziji`;t.style.left=Math.max(0,Math.min(W-180,x(v)+12))+'px';t.style.top='60px';const c=$('cur');c.setAttribute('x1',x(v));c.setAttribute('x2',x(v));c.setAttribute('visibility','visible')};
+$('svg').onpointerleave=()=>{$('tip').hidden=true;$('cur').setAttribute('visibility','hidden')}};
+
+const KEY='planer-testova-v1',save=()=>{try{localStorage.setItem(KEY,JSON.stringify(get()))}catch{}},hot=window.claude?.hot;
+const change=()=>{$('copied').textContent='';calc();save();hot?.snapshot?.(get)};
+document.addEventListener('input',change);$('f').addEventListener('submit',e=>e.preventDefault());
+$('reset').onclick=()=>{put(start0);change()};
+$('opts').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;for(const[k,v]of Object.entries(view.opts[b.dataset.o].set))$(k).value=String(v).replace('.',',');change();$('verdict').scrollIntoView({block:'center'})};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('plan').textContent);$('copied').textContent='Kopirano.'}catch{getSelection().selectAllChildren($('plan'));$('copied').textContent='Tekst je označen, kopiraj ga tipkama Ctrl+C.'}};
+const boot=d=>{let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch{}calc();put(o);put(d);calc()};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+const ro=new ResizeObserver(draw);ro.observe($('svg'));
+}
+</script></body></html>
