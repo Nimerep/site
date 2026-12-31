@@ -1156,7 +1156,7 @@ code {
   .primary { display: inline-flex; align-items: center; justify-content: space-between; gap: 1.1rem; min-height: 46px; border-radius: 8px; background: var(--accent); color: #101811; padding: .6rem 1rem; text-decoration: none; font-weight: 800; transition: background .2s, box-shadow .2s }
   .primary:hover, .primary:focus-visible { background: #c6ff9e; box-shadow: 0 0 28px #a7f83a30 }
   .portrait-frame { position: relative; margin: 0; padding: 9px; border: 1px solid #72ddb671; border-radius: 110px 18px 110px 18px; background: #0e2423; box-shadow: 0 15px 65px #0e99633a }
-  .portrait { display: block; width: 100%; max-height: 459px; height: clamp(285px, 36vw, 459px); object-fit: cover; object-position: center 38%; border-radius: 101px 12px 101px 12px; filter: saturate(.72) contrast(1.08); transition: filter .35s }
+  .portrait { display: block; width: 100%; height: auto; border-radius: 101px 12px 101px 12px; filter: saturate(.72) contrast(1.08); transition: filter .35s }
   .portrait-frame:hover .portrait { filter: saturate(1) contrast(1.03) }
   .showcase { margin-bottom: clamp(2.4rem, 4vw, 3.8rem); padding: 1.15rem clamp(1rem, 2.8vw, 2rem); background: #101c20; border: 1px solid #38534d; border-radius: 16px }
   .showcase-bar { display: flex; align-items: center; justify-content: space-between; gap: .65rem 1.2rem; flex-wrap: wrap; padding-bottom: .85rem; border-bottom: 1px solid var(--line) }
@@ -1496,7 +1496,7 @@ code {
   .portfolio-home .hero-grid { grid-template-columns: 1fr; gap: 1.4rem; padding-block: 2.4rem 1.3rem; }
   .portfolio-home .hero h1 { font-size: clamp(3rem, 14vw, 5.7rem); }
   .portfolio-home .portrait-frame { max-width: 27rem; border-radius: 60px 14px 60px 14px; }
-  .portfolio-home .portrait { height: min(60vw, 275px); border-radius: 53px 10px 53px 10px; }
+  .portfolio-home .portrait { border-radius: 53px 10px 53px 10px; }
   .portfolio-home .work-card { grid-template-columns: 1fr; }
   .portfolio-home .topic { min-height: 44px; }
   .footer-ai nav { justify-content: flex-start; }
