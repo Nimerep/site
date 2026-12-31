@@ -30,6 +30,8 @@ html {
 }
 
 body {
+  background: var(--bg);
+  color: var(--ink);
   margin: 0;
   min-width: 320px;
   overflow-x: hidden;
@@ -1145,7 +1147,7 @@ code {
   .hero { position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 75% 29%, #193c39 0%, transparent 52%), radial-gradient(ellipse at 8% 2%, #17252f 0%, transparent 53%), var(--bg) }
   .matrix { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 8vw, 7rem); padding-block: clamp(3rem, 6vw, 5.2rem) 2.4rem }
-  .hero h1 { margin: 0; max-width: 10ch; font: 900 clamp(4.2rem, 9.7vw, 9.1rem)/.87 var(--display); letter-spacing: -.105em }
+  .hero h1 { margin: 0; max-width: 10ch; color: var(--ink); font: 900 clamp(4.2rem, 9.7vw, 9.1rem)/.87 var(--display); letter-spacing: -.105em }
   .hero h1 span { display: block; color: var(--mint); background: linear-gradient(105deg, var(--accent), var(--mint)); background-clip: text; -webkit-text-fill-color: transparent; padding: 0 .11em .13em 0; margin-bottom: -.08em }
   .role { display: flex; align-items: center; min-height: 2.25em; margin: .4rem 0 0; color: var(--mint); font-weight: 800; font-size: clamp(1.38rem, 3vw, 2.55rem); letter-spacing: -.045em; line-height: 1.13 }
   .role.swap, .work-card.swap { animation: peremin-settle .32s ease-out }
@@ -1158,14 +1160,14 @@ code {
   .portrait-frame:hover .portrait { filter: saturate(1) contrast(1.03) }
   .showcase { margin-bottom: clamp(2.4rem, 4vw, 3.8rem); padding: 1.15rem clamp(1rem, 2.8vw, 2rem); background: #101c20; border: 1px solid #38534d; border-radius: 16px }
   .showcase-bar { display: flex; align-items: center; justify-content: space-between; gap: .65rem 1.2rem; flex-wrap: wrap; padding-bottom: .85rem; border-bottom: 1px solid var(--line) }
-  .showcase-bar strong { font-weight: 850 }
+  .showcase-bar strong { color: var(--ink); font-weight: 850 }
   .controls, .filters { display: flex; flex-wrap: wrap; gap: .36rem }
   .topic, .filter { min-height: 38px; cursor: pointer; border: 1px solid var(--line); border-radius: 7px; background: #10191c; color: var(--muted); padding: .45rem .68rem; font: 600 .7rem/1.35 var(--mono) }
   .topic:hover, .filter:hover { border-color: var(--mint); color: var(--ink) }
   .topic[aria-pressed=true], .filter[aria-pressed=true] { border-color: #599472; color: var(--accent); background: #193329 }
   .work-card { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) auto; gap: .55rem 1.35rem; align-items: center; min-height: 99px; padding-top: .9rem }
   .work-card .label, .project .label { color: var(--mint) }
-  .work-card h2 { margin: .25rem 0 0; font-size: clamp(1.12rem, 2vw, 1.55rem); line-height: 1.15; font-weight: 850; letter-spacing: -.04em }
+  .work-card h2 { margin: .25rem 0 0; color: var(--ink); font-size: clamp(1.12rem, 2vw, 1.55rem); line-height: 1.15; font-weight: 850; letter-spacing: -.04em }
   .work-card p { margin: 0; color: var(--muted); line-height: 1.5; font-size: .92rem }
   .text-link { color: var(--accent); font-weight: 750; padding-block: .4rem; display: inline-block }
 }

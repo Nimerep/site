@@ -446,7 +446,7 @@ def add_site_footer(dist: Path) -> None:
                 continue
             html = re.sub(r'<footer\b[^>]*>.*?</footer>', '', html, count=1, flags=re.DOTALL)
             if '/assets/peremin.css' not in html:
-                html = html.replace('</head>', '<link rel="stylesheet" href="/assets/peremin.css?v=20261231-2"></head>', 1)
+                html = html.replace('</head>', '<link rel="stylesheet" href="/assets/peremin.css?v=20261231-3"></head>', 1)
             html = html.replace('</body>', '''<footer class="site-footer">
 <!-- peremin-ask-ai -->
 <div class="footer-bottom">
