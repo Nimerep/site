@@ -1,12 +1,12 @@
 (() => {
 
 const examples = [
-  ['eCommerce & Growth', 'Interaktivni alat', 'EU Ecommerce Launch Planner', 'Planer za izlazak na europska tržišta. Pomaže usporediti tehnologiju i odvojiti B2C od B2B računice.', 'Isprobaj planer', '/eu-ecommerce-launch-planner/'],
-  ['SEO & CRO', 'Vodič', 'Kako poboljšati konverziju uz malo prometa', 'Kako odabrati što popraviti kad webshop ima premalo prometa za pouzdan A/B test.', 'Pročitaj vodič', '/kako-poboljsati-konverziju-webshopa-s-malo-prometa/'],
-  ['Marketinška analitika', 'Analiza', 'Koliko košta loša interna tražilica?', 'Analiza 5.041 upita pokazuje kada relevantni proizvodi ostaju skriveni i kako procijeniti posljedice za prodaju.', 'Pogledaj analizu', '/koliko-je-los-search-skup-seo-ux-i-konverzija/'],
-  ['Python & automatizacija', 'Vodič s kodom', 'Optimizacija slika za webshop', 'Kako automatizirati obradu slika za web trgovinu pomoću Pythona.', 'Pogledaj vodič', '/kako-automatski-optimizirati-slike-za-web-shop-uz-pomoc-pythona/'],
-  ['Sigurnost & privatnost', 'Checklista', 'GDPR za web trgovine', 'Praktičan pregled kolačića, newslettera i obrade osobnih podataka za hrvatske web trgovine.', 'Otvori checklistu', '/gdpr-checklista-za-e-commerce-bez-gluposti-samo-ono-sto-ti-zapravo-treba/'],
-  ['Kreativna strategija', 'Analiza', 'Zašto brendovi rastu, a neki stagniraju', 'O tome kako brend postaje prepoznatljiv i gdje rast može zapeti.', 'Pročitaj analizu', '/zasto-brendovi-rastu-i-zasto-vas-mozda-stagnira/']
+  ['eCommerce & Growth', 'Analiza', 'Popust nije konverzija', 'Kako izmjeriti koliko je kupon donio dodatnih kupnji i koliko je marže ostalo nakon popusta.', 'Pročitaj analizu', '/popust-nije-konverzija-uplift-marza-i-cro/'],
+  ['SEO & CRO', 'Istraživanje', 'Koliko košta loša interna tražilica?', 'Na 5.041 upitu provjerio sam kada relevantni proizvodi nestaju iz vrha rezultata i kako testirati učinak na maržu.', 'Pogledaj istraživanje', '/koliko-je-los-search-skup-seo-ux-i-konverzija/'],
+  ['Marketinška analitika', 'Analiza', 'Kako prepoznati slabljenje potražnje', 'Pronađi signal koji najavljuje kraj sezone i iskoristi ga za odluke o zalihama, nabavi i oglašavanju.', 'Pročitaj analizu', '/ne-predvidaj-samo-prodaju-pronadi-signal-koji-je-zaustavlja/'],
+  ['Python & strojno učenje', 'Studija s kodom', 'Može li model predvidjeti odlazak članova teretane?', 'Eksperiment u Pythonu na 12.000 sintetičkih članova pokazuje što model može predvidjeti i gdje griješi.', 'Pogledaj studiju', '/moze-li-ai-predvidjeti-otkazivanje-clanstva-u-teretani/'],
+  ['Sigurnost & privatnost', 'Vodič', 'Kolačići i privola na webu', 'Što provjeriti na cookie banneru i kako upravljati privolom za Google Analytics i Meta Pixel.', 'Pročitaj vodič', '/kolacici-uskladi-se-s-gdpr-om-i-eprivacy-direktivom/'],
+  ['Kreativna strategija', 'Analiza', 'Kako mjeriti učinak brand kampanje', 'Kako odvojiti doseg i vidljivost od dodatnog učinka kampanje na prodaju i rast.', 'Pročitaj analizu', '/brand-kampanje-istina-mitovi-i-mjerenje-ucinka/']
 ];
 
 const controls = document.querySelector('.controls');
