@@ -1,4 +1,4 @@
-#webshop-selector{--ws-accent:#0f766e;--ws-tint:rgba(15,118,110,.07);border:1px solid rgba(15,118,110,.35);border-radius:18px;padding:clamp(20px,4vw,36px);margin:28px 0 36px;background:var(--ws-tint);font:inherit;color:inherit;scroll-margin-top:24px}
+#webshop-selector{--ws-accent:var(--accent,#a7f878);--ws-tint:rgba(100,231,201,.09);border:1px solid rgba(15,118,110,.35);border-radius:18px;padding:clamp(20px,4vw,36px);margin:28px 0 36px;background:var(--ws-tint);font:inherit;color:inherit;scroll-margin-top:24px}
 #webshop-selector *{box-sizing:border-box}
 #webshop-selector h2{margin:8px 0 16px;font-size:clamp(1.4rem,4vw,2rem);line-height:1.25}
 #webshop-selector h3{margin:12px 0;font-size:1.25rem}
@@ -11,7 +11,7 @@
 #webshop-selector .ws-option:has(input:checked){border-color:var(--ws-accent);background:var(--ws-tint);box-shadow:inset 0 0 0 1px var(--ws-accent)}
 #webshop-selector input{width:18px;height:18px;flex:0 0 18px;accent-color:var(--ws-accent);margin:0}
 #webshop-selector button{font:inherit;font-weight:650;cursor:pointer;padding:12px 18px;min-height:46px;border-radius:9px;border:1px solid #858f8e;background:transparent;color:inherit;margin:6px 8px 6px 0;white-space:normal}
-#webshop-selector .ws-primary{background:#0f766e;color:#fff;border-color:#0f766e}
+#webshop-selector .ws-primary{background:var(--ws-accent);color:var(--on-accent,#101811);border-color:var(--ws-accent)}
 #webshop-selector .ws-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
 #webshop-selector a{color:var(--ws-accent);text-decoration:underline;text-underline-offset:3px}
 #webshop-selector :is(button,a,input,summary):focus-visible{outline:3px solid #b45309;outline-offset:4px}

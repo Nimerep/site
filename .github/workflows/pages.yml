@@ -87,6 +87,9 @@ jobs:
           test ! -d dist/tags
           test -d dist/media
 
+      - name: Audit final dist before deploy
+        run: python3 -B docs/audit_ci_dist.py dist audit.json
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:

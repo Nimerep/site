@@ -12,11 +12,11 @@
   {{#page.metadata.canonicalURL}}<meta property="og:url" content="{{ page.metadata.canonicalURL }}">{{/page.metadata.canonicalURL}}
   {{#page.metadata.imageURL}}<meta property="og:image" content="{{ page.metadata.imageURL }}">{{/page.metadata.imageURL}}
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#0f766e">
+  <meta name="theme-color" content="#0a1013">
   {{#site.feedPath}}<link rel="alternate" type="application/rss+xml" href="{{ site.feedPath }}">{{/site.feedPath}}
   {{#site.stylesheetPath}}<link rel="stylesheet" href="{{ site.stylesheetPath }}">{{/site.stylesheetPath}}
-  <link rel="stylesheet" href="/assets/peremin.css?v=20261024-2">
-  <script type="application/ld+json">
+  <link rel="stylesheet" href="/assets/peremin.css?v=20261231-2">
+  <script type="application/ld+json" data-peremin-schema="site">
   {
     "@context": "https://schema.org",
     "@graph": [
@@ -71,32 +71,38 @@
           {
             "@type": "EducationalOccupationalCredential",
             "name": "Python Developer Certification",
-            "recognizedBy": "University of Algebra"
+            "@id": "https://www.peremin.com/about-me/#python-developer",
+            "recognizedBy": {"@type": "Organization", "name": "University of Algebra"}
           },
           {
             "@type": "EducationalOccupationalCredential",
             "name": "Technical SEO course with Bastian Grimm",
-            "recognizedBy": "Semrush"
+            "@id": "https://www.peremin.com/about-me/#technical-seo",
+            "recognizedBy": {"@type": "Organization", "name": "Semrush"}
           },
           {
             "@type": "EducationalOccupationalCredential",
             "name": "Marketing Analytics: Setting and Measuring KPIs",
-            "recognizedBy": "LinkedIn Learning"
+            "@id": "https://www.peremin.com/about-me/#marketing-analytics",
+            "recognizedBy": {"@type": "Organization", "name": "LinkedIn Learning"}
           },
           {
             "@type": "EducationalOccupationalCredential",
             "name": "Marketing Attribution and Mix Modeling",
-            "recognizedBy": "LinkedIn Learning"
+            "@id": "https://www.peremin.com/about-me/#marketing-attribution",
+            "recognizedBy": {"@type": "Organization", "name": "LinkedIn Learning"}
           },
           {
             "@type": "EducationalOccupationalCredential",
             "name": "Google Analytics Individual Qualification",
-            "recognizedBy": "Google Skillshop"
+            "@id": "https://www.peremin.com/about-me/#google-analytics",
+            "recognizedBy": {"@type": "Organization", "name": "Google Skillshop"}
           },
           {
             "@type": "EducationalOccupationalCredential",
             "name": "Google Ads Measurement Certification",
-            "recognizedBy": "Google Skillshop"
+            "@id": "https://www.peremin.com/about-me/#ads-measurement",
+            "recognizedBy": {"@type": "Organization", "name": "Google Skillshop"}
           }
         ],
         "description": "Goran Peremin is a Croatian growth marketing and eCommerce strategist and Data Protection Officer who connects GDPR, business processes, data and technical security knowledge."
@@ -153,6 +159,49 @@
   <main class="site-main">
     {{#page.standardPage}}
       <section class="page-shell">
+        {{#page.latest}}
+          <div class="portfolio-home">
+  <section class="hero" id="hero" aria-labelledby="ime">
+    <canvas class="matrix" aria-hidden="true"></canvas>
+    <div class="wrap hero-grid">
+      <div>
+        <h1 id="ime">Goran <span>Peremin</span></h1>
+        <p id="podrucje" class="role">eCommerce &amp; Growth</p>
+        <p class="intro">Pomažem web trgovinama otkriti što koči rast. Radim na SEO-u i konverzijama, analiziram podatke i gradim vlastite alate.</p>
+        <div class="actions">
+          <a class="primary" href="#radovi">Istraži članke <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <figure class="portrait-frame">
+        <img class="portrait" src="/assets/goran-peremin.webp" width="420" height="459" alt="Goran Peremin">
+      </figure>
+    </div>
+    <aside class="wrap showcase" aria-label="Rad po području">
+      <div class="showcase-bar">
+        <strong>Rad po području</strong>
+        <div class="controls" role="group" aria-label="Područja rada" hidden>
+          <button class="topic" type="button" aria-pressed="true" aria-controls="podrucje rad">Growth</button>
+          <button class="topic" type="button" aria-pressed="false" aria-controls="podrucje rad">SEO &amp; CRO</button>
+          <button class="topic" type="button" aria-pressed="false" aria-controls="podrucje rad">Analitika</button>
+          <button class="topic" type="button" aria-pressed="false" aria-controls="podrucje rad">Python</button>
+          <button class="topic" type="button" aria-pressed="false" aria-controls="podrucje rad">Privatnost</button>
+          <button class="topic" type="button" aria-pressed="false" aria-controls="podrucje rad">Kreativa</button>
+        </div>
+      </div>
+      <div class="work-card" id="rad" aria-labelledby="naslov-rada">
+        <div>
+          <span class="label" id="vrsta">Interaktivni alat</span>
+          <h2 id="naslov-rada">EU Ecommerce Launch Planner</h2>
+        </div>
+        <p>Planer za izlazak na europska tržišta. Pomaže usporediti tehnologiju i odvojiti B2C od B2B računice.</p>
+        <a class="text-link" href="/eu-ecommerce-launch-planner/">Isprobaj planer <span aria-hidden="true">↗</span></a>
+      </div>
+    </aside>
+  </section>
+          </div>
+          <script src="/assets/portfolio-home.js?v=20261231" defer></script>
+        {{/page.latest}}
+        {{^page.latest}}
         {{#page.heroImage}}
           <div class="home-hero">
             <div class="home-copy">
@@ -168,6 +217,7 @@
             {{{ page.contents.htmlHead }}}
           </div>
         {{/page.heroImage}}
+        {{/page.latest}}
 
         {{#page.hasTags}}
           <nav class="tag-list" aria-label="Tags">
@@ -177,6 +227,13 @@
 
         {{^page.latest}}
         {{^page.postList}}
+          <nav class="about-jump" aria-label="Na ovoj stranici">
+            <a href="#about-work-title">Način rada</a>
+            <a href="#award-title">Priznanja</a>
+            <a href="#certifications">Certifikati</a>
+            <a href="#instagram-art-title">Ilustracije</a>
+            <a href="#author-articles-title">Objavljeni radovi</a>
+          </nav>
           <section class="about-proof" aria-labelledby="about-proof-title">
             <div>
               <div class="section-kicker">Raspon rada</div>
@@ -269,36 +326,7 @@
             </div>
           </section>
 
-          <section class="cert-cloud" aria-labelledby="cert-title">
-            <div>
-              <div class="section-kicker">Kontinuirano učenje</div>
-              <h2 id="cert-title">Certifikati i konkretni dokazi</h2>
-            </div>
-            <div class="cert-grid">
-              <a href="https://www.linkedin.com/in/peremin/overlay/1704743283556/single-media-viewer/?profileId=ACoAACOo1kgBj5PJxZ9oQqZVg2Qhu2zgw66qz9w"><strong>Python Developer</strong><span>University of Algebra</span></a>
-              <a href="https://static.semrush.com/academy/certificates/738923b527/goran-peremin_2.pdf"><strong>Technical SEO</strong><span>Semrush / Bastian Grimm</span></a>
-              <a href="https://drive.google.com/file/d/1YHtmC2TLH7gxSOTOBSYXCYoOoZ_3cG7O/view"><strong>On Page SEO</strong><span>Internet Marketing Gold</span></a>
-              <a href="https://drive.google.com/file/d/1_x1FDG1hOkogyetiqzDlns8YFJx8DMdq/view"><strong>White Hat SEO</strong><span>Internet Marketing Gold</span></a>
-              <a href="https://static.semrush.com/academy-prod/certificate/8929310/SEMrush-Academy-Certificate-20e94a8b262f8ca333823962471e0c765bbdeee9adf2f0e424d75e56e1591225.png"><strong>Competitive Analysis and Keyword Research</strong><span>Semrush</span></a>
-              <a href="https://static.semrush.com/academy-prod/certificate/8929310/SEMrush-Academy-Certificate-4ba2ac3594061480cd8e4db6cbc95f6e32acd8413e4c9ea7363df9e59121d6e1.png"><strong>Backlink Management</strong><span>Semrush</span></a>
-              <a href="https://static.semrush.com/academy-prod/certificate/8929310/SEMrush-Academy-Certificate-9626cea900ec0136232b5caab58a9cae90ddccd1ea9d03d3727d28f61043d7bb.png"><strong>Semrush SEO Toolkit</strong><span>Semrush</span></a>
-              <a href="https://static.semrush.com/academy-prod/certificate/8929310/byEYaEFMcu3SZ2k.png"><strong>Advanced Content Marketing</strong><span>Semrush</span></a>
-              <a href="https://hubspot-academy.s3.amazonaws.com/prod/tracks/user-certificates/c6e6a89f8afe4de58ec75328e0c33849-1564312103492.png"><strong>Content Marketing</strong><span>HubSpot Academy</span></a>
-              <a href="https://www.linkedin.com/learning/certificates/b61f0ac263c56f7d03c7cc3247f904847124aef40aa6d731987475530d7c55d3"><strong>Marketing Analytics</strong><span>LinkedIn Learning</span></a>
-              <a href="https://www.linkedin.com/learning/certificates/98d95dc93de97793d210b78d512c5db9574159477e5be4662a4320ad220da4cb"><strong>Attribution and MMM</strong><span>LinkedIn Learning</span></a>
-              <a href="https://www.linkedin.com/learning/certificates/4b76433fe148a5c6a55ebbba73454face556c3b3b0554a9577cc8b210f50c95d"><strong>Excel for Marketers</strong><span>LinkedIn Learning</span></a>
-              <a href="https://skillshop.exceedlms.com/student/award/EDsEcyWfiGqH56yqkGqQL81v"><strong>Google Analytics</strong><span>Google Skillshop</span></a>
-              <a href="https://analytics.google.com/analytics/academy/certificate/wPj292LLRJeGiq4iyREOvw"><strong>Google Analytics for Power Users</strong><span>Google Analytics Academy</span></a>
-              <a href="https://skillshop.exceedlms.com/student/award/B5PBzN8A46BdfNWwMuCnXJhR"><strong>Google Ads Measurement</strong><span>Google Skillshop</span></a>
-              <span class="cert-item"><strong>Google Ads Display</strong><span>Google</span></span>
-              <span class="cert-item"><strong>Google Ads Search</strong><span>Google</span></span>
-              <span class="cert-item"><strong>Inbound Certification</strong><span>HubSpot Academy</span></span>
-              <span class="cert-item"><strong>Inbound Sales</strong><span>HubSpot Academy</span></span>
-              <span class="cert-item"><strong>Google Digital Sales</strong><span>Google</span></span>
-              <span class="cert-item"><strong>Google Mobile Sites</strong><span>Google</span></span>
-              <span class="cert-item"><strong>The Online Marketing Fundamentals</strong><span>Google</span></span>
-            </div>
-          </section>
+          <!-- peremin-credentials -->
 
           <section class="instagram-art" aria-labelledby="instagram-art-title">
             <div class="instagram-art-heading">
@@ -352,6 +380,58 @@
         {{/page.latest}}
 
         {{#page.latest}}
+          <section class="latest-section" aria-labelledby="radovi">
+            <h2 id="radovi">Istaknuti članci</h2>
+            <p>Za početak izdvojio sam vodiče i analize koji najbolje pokazuju kako pristupam eCommerceu i marketingu.</p>
+            <div class="featured-filters" role="group" aria-label="Filtriraj istaknute članke" hidden>
+              <button type="button" data-filter="all" aria-pressed="true" aria-controls="istaknuti-clanci">Svi</button>
+              <button type="button" data-filter="growth" aria-pressed="false" aria-controls="istaknuti-clanci">Growth</button>
+              <button type="button" data-filter="analitika" aria-pressed="false" aria-controls="istaknuti-clanci">Analitika</button>
+              <button type="button" data-filter="privacy" aria-pressed="false" aria-controls="istaknuti-clanci">Privatnost</button>
+            </div>
+            <ul class="post-grid featured-grid" id="istaknuti-clanci">
+              <li class="post-card" data-topic="growth">
+                <a class="post-thumb" href="/eu-ecommerce-launch-planner/"><img src="/media/posts/seo-covers/ecommerce-growth-system.webp" alt="EU ecommerce launch planner: B2C and B2B" loading="lazy" width="1200" height="630"></a>
+                <div class="post-card-body"><h3><a href="/eu-ecommerce-launch-planner/" lang="en">EU ecommerce launch planner</a></h3><p>Odaberi tehnologiju, odvoji B2C i B2B računicu i provjeri obveze za europska tržišta. Vodič i alat na engleskom.</p></div>
+              </li>
+              <li class="post-card" data-topic="growth">
+                <a class="post-thumb" href="/kako-pokrenuti-web-shop-u-hrvatskoj/"><img src="/media/posts/seo-covers/ecommerce-growth-system.webp" alt="Pokretanje webshopa i izbor platforme" loading="lazy" width="1200" height="630"></a>
+                <div class="post-card-body"><h3><a href="/kako-pokrenuti-web-shop-u-hrvatskoj/">Kako pokrenuti web shop u Hrvatskoj</a></h3><p>Usporedi platforme pomoću upitnika i provjeri što treba planirati za troškove, propise, dostavu i održavanje.</p></div>
+              </li>
+              <li class="post-card" data-topic="privacy">
+                <a class="post-thumb" href="/gdpr-checklista-za-e-commerce-bez-gluposti-samo-ono-sto-ti-zapravo-treba/"><img src="/media/posts/seo-covers/gdpr-webshop.webp" alt="GDPR sustav za hrvatski web shop" loading="lazy" width="1200" height="630"></a>
+                <div class="post-card-body"><h3><a href="/gdpr-checklista-za-e-commerce-bez-gluposti-samo-ono-sto-ti-zapravo-treba/">GDPR za web shop: praktična checklista za Hrvatsku</a></h3><p>Pregled obveza vezanih uz kolačiće, newsletter i osobne podatke, uz primjere iz odluka AZOP-a.</p></div>
+              </li>
+              <li class="post-card" data-topic="analitika">
+                <a class="post-thumb" href="/marketing-hypeometar-kako-radi/"><img src="/media/posts/seo-covers/marketing-hypeometar.webp" alt="Marketing Hypeometar i analiza trendova" loading="lazy" width="1200" height="630"></a>
+                <div class="post-card-body"><h3><a href="/marketing-hypeometar-kako-radi/">Marketing Hypeometar</a></h3><p>Kako alat uspoređuje interes javnosti i istraživačku aktivnost te što iz te usporedbe možemo zaključiti.</p></div>
+              </li>
+              <li class="post-card" data-topic="analitika">
+                <a class="post-thumb" href="/moze-li-ai-predvidjeti-otkazivanje-clanstva-u-teretani/"><img src="/media/posts/16/gym-churn-prediction.webp" alt="Model za predviđanje odustajanja članova teretane" loading="lazy" width="1200" height="630"></a>
+                <div class="post-card-body"><h3><a href="/moze-li-ai-predvidjeti-otkazivanje-clanstva-u-teretani/">Može li AI predvidjeti odustajanje članova teretane?</a></h3><p>Testirao sam model na 12.000 sintetičkih članova teretane. Prikazujem rezultate i ograničenja takvog testa.</p></div>
+              </li>
+              <li class="post-card" data-topic="analitika">
+                <a class="post-thumb" href="/ne-predvidaj-samo-prodaju-pronadi-signal-koji-je-zaustavlja/"><img src="/media/posts/seo-covers/demand-signal.webp" alt="Signal koji najavljuje kraj sezonske potražnje" loading="lazy" width="1200" height="630"></a>
+                <div class="post-card-body"><h3><a href="/ne-predvidaj-samo-prodaju-pronadi-signal-koji-je-zaustavlja/">Kako prepoznati slabljenje sezonske potražnje</a></h3><p>Kako promjene vremena i tržišnog interesa mogu pomoći pri planiranju zaliha i oglašavanja.</p></div>
+              </li>
+              <li class="post-card" data-topic="analitika">
+                <a class="post-thumb" href="/sto-ce-kupac-sljedece-kupiti-recommendations-i-cltv/"><img src="/media/posts/17/sto-ce-kupac-sljedece-kupiti.webp" alt="Preporuke proizvoda i životna vrijednost kupca" loading="lazy" width="1200" height="630"></a>
+                <div class="post-card-body"><h3><a href="/sto-ce-kupac-sljedece-kupiti-recommendations-i-cltv/">Što će kupac sljedeće kupiti?</a></h3><p>Kako provjeriti kvalitetu preporuka proizvoda i njihov doprinos marži i dugoročnoj vrijednosti kupca.</p></div>
+              </li>
+              <li class="post-card" data-topic="analitika">
+                <a class="post-thumb" href="/koliko-je-los-search-skup-seo-ux-i-konverzija/"><img src="/media/posts/seo-covers/ecommerce-search.webp" alt="Mjerenje kvalitete interne tražilice web shopa" loading="lazy" width="1200" height="630"></a>
+                <div class="post-card-body"><h3><a href="/koliko-je-los-search-skup-seo-ux-i-konverzija/">Koliko loša interna tražilica košta web shop?</a></h3><p>Analiza 5.041 eCommerce upita: kada relevantni proizvodi ostaju skriveni u rezultatima i kako procijeniti posljedice za prodaju.</p></div>
+              </li>
+              <li class="post-card" data-topic="growth">
+                <a class="post-thumb" href="/zasto-brendovi-rastu-i-zasto-vas-mozda-stagnira/"><img src="/media/posts/seo-covers/rast-brenda.webp" alt="Strategija rasta brenda" loading="lazy" decoding="async" width="1200" height="630"></a>
+                <div class="post-card-body"><h3><a href="/zasto-brendovi-rastu-i-zasto-vas-mozda-stagnira/">Zašto brendovi rastu, a neki stagniraju</a></h3><p>Kako brend postaje prepoznatljiv i gdje rast može zapeti.</p></div>
+              </li>
+              <li class="post-card" data-topic="privacy">
+                <a class="post-thumb" href="/kolacici-uskladi-se-s-gdpr-om-i-eprivacy-direktivom/"><img src="/media/posts/seo-covers/kolacici-privola.webp" alt="Kolačići i privola na webu" loading="lazy" decoding="async" width="1200" height="630"></a>
+                <div class="post-card-body"><h3><a href="/kolacici-uskladi-se-s-gdpr-om-i-eprivacy-direktivom/">Kolačići i privola na webu</a></h3><p>Što pregledati kod postavki kolačića i kako posjetitelju omogućiti izbor.</p></div>
+              </li>
+            </ul>
+          </section>
           <section class="core-topics" aria-labelledby="core-topics-title">
             <div class="core-topics-copy">
               <div class="section-kicker">Glavne teme</div>
@@ -371,50 +451,6 @@
             <p class="lab-callout"><strong>Koliko se o marketinškom trendu govori, a koliko ga se istražuje?</strong> <a href="/lab/hypeometar/">Otvori Marketing Hypeometar &rarr;</a></p>
           </section>
 
-          <section class="latest-section" aria-labelledby="selected-title">
-            <div class="section-kicker">Za početak</div>
-            <h2 id="selected-title">Članci od kojih vrijedi krenuti</h2>
-            <p>Za početak izdvojio sam vodiče i analize koji najbolje pokazuju kako pristupam eCommerceu i marketingu.</p>
-            <ul class="post-grid">
-              <li class="post-card">
-                <a class="post-thumb" href="/kad-oglasni-racun-izgleda-zdravije-od-biznisa/"><img src="/media/posts/seo-covers/brand-kampanje.webp" alt="Analiza kombiniranja brand i performance marketinga u e-commerceu" loading="lazy" width="1200" height="630"></a>
-                <div class="post-card-body"><h3><a href="/kad-oglasni-racun-izgleda-zdravije-od-biznisa/">Oglasni račun je zelen. Je li i posao?</a></h3><p>Kada performance još može širiti prodaju, a kada webshop treba graditi potražnju i popravljati inkrementalnost?</p></div>
-              </li>
-              <li class="post-card">
-                <a class="post-thumb" href="/eu-ecommerce-launch-planner/"><img src="/media/posts/seo-covers/ecommerce-growth-system.webp" alt="EU ecommerce launch planner: B2C and B2B" loading="lazy" width="1200" height="630"></a>
-                <div class="post-card-body"><h3><a href="/eu-ecommerce-launch-planner/" lang="en">EU ecommerce launch planner</a></h3><p>Odaberi tehnologiju, odvoji B2C i B2B računicu i provjeri obveze za europska tržišta. Vodič i alat na engleskom.</p></div>
-              </li>
-
-              <li class="post-card">
-                <a class="post-thumb" href="/kako-pokrenuti-web-shop-u-hrvatskoj/"><img src="/media/posts/seo-covers/ecommerce-growth-system.webp" alt="Pokretanje webshopa i izbor platforme" loading="lazy" width="1200" height="630"></a>
-                <div class="post-card-body"><h3><a href="/kako-pokrenuti-web-shop-u-hrvatskoj/">Kako pokrenuti web shop u Hrvatskoj</a></h3><p>Usporedi platforme pomoću upitnika i provjeri što treba planirati za troškove, propise, dostavu i održavanje.</p></div>
-              </li>
-              <li class="post-card">
-                <a class="post-thumb" href="/gdpr-checklista-za-e-commerce-bez-gluposti-samo-ono-sto-ti-zapravo-treba/"><img src="/media/posts/seo-covers/gdpr-webshop.webp" alt="GDPR sustav za hrvatski web shop" loading="lazy" width="1200" height="630"></a>
-                <div class="post-card-body"><h3><a href="/gdpr-checklista-za-e-commerce-bez-gluposti-samo-ono-sto-ti-zapravo-treba/">GDPR za web shop: praktična checklista za Hrvatsku</a></h3><p>Pregled obveza vezanih uz kolačiće, newsletter i osobne podatke, uz primjere iz odluka AZOP-a.</p></div>
-              </li>
-              <li class="post-card">
-                <a class="post-thumb" href="/marketing-hypeometar-kako-radi/"><img src="/media/posts/seo-covers/marketing-hypeometar.webp" alt="Marketing Hypeometar i analiza trendova" loading="lazy" width="1200" height="630"></a>
-                <div class="post-card-body"><h3><a href="/marketing-hypeometar-kako-radi/">Marketing Hypeometar</a></h3><p>Kako alat uspoređuje interes javnosti i istraživačku aktivnost te što iz te usporedbe možemo zaključiti.</p></div>
-              </li>
-              <li class="post-card">
-                <a class="post-thumb" href="/moze-li-ai-predvidjeti-otkazivanje-clanstva-u-teretani/"><img src="/media/posts/16/gym-churn-prediction.webp" alt="Model za predviđanje odustajanja članova teretane" loading="lazy" width="1200" height="630"></a>
-                <div class="post-card-body"><h3><a href="/moze-li-ai-predvidjeti-otkazivanje-clanstva-u-teretani/">Može li AI predvidjeti odustajanje članova teretane?</a></h3><p>Testirao sam model na 12.000 sintetičkih članova teretane. Prikazujem rezultate i ograničenja takvog testa.</p></div>
-              </li>
-              <li class="post-card">
-                <a class="post-thumb" href="/ne-predvidaj-samo-prodaju-pronadi-signal-koji-je-zaustavlja/"><img src="/media/posts/seo-covers/demand-signal.webp" alt="Signal koji najavljuje kraj sezonske potražnje" loading="lazy" width="1200" height="630"></a>
-                <div class="post-card-body"><h3><a href="/ne-predvidaj-samo-prodaju-pronadi-signal-koji-je-zaustavlja/">Kako prepoznati slabljenje sezonske potražnje</a></h3><p>Kako promjene vremena i tržišnog interesa mogu pomoći pri planiranju zaliha i oglašavanja.</p></div>
-              </li>
-              <li class="post-card">
-                <a class="post-thumb" href="/sto-ce-kupac-sljedece-kupiti-recommendations-i-cltv/"><img src="/media/posts/17/sto-ce-kupac-sljedece-kupiti.webp" alt="Preporuke proizvoda i životna vrijednost kupca" loading="lazy" width="1200" height="630"></a>
-                <div class="post-card-body"><h3><a href="/sto-ce-kupac-sljedece-kupiti-recommendations-i-cltv/">Što će kupac sljedeće kupiti?</a></h3><p>Kako provjeriti kvalitetu preporuka proizvoda i njihov doprinos marži i dugoročnoj vrijednosti kupca.</p></div>
-              </li>
-              <li class="post-card">
-                <a class="post-thumb" href="/koliko-je-los-search-skup-seo-ux-i-konverzija/"><img src="/media/posts/seo-covers/ecommerce-search.webp" alt="Mjerenje kvalitete interne tražilice web shopa" loading="lazy" width="1200" height="630"></a>
-                <div class="post-card-body"><h3><a href="/koliko-je-los-search-skup-seo-ux-i-konverzija/">Koliko loša interna tražilica košta web shop?</a></h3><p>Analiza 5.041 eCommerce upita: kada relevantni proizvodi ostaju skriveni u rezultatima i kako procijeniti posljedice za prodaju.</p></div>
-              </li>
-            </ul>
-          </section>
         {{/page.latest}}
 
         <div class="page-prose">
@@ -467,17 +503,22 @@
   </main>
 
   <footer class="site-footer">
+    <!-- peremin-ask-ai -->
+    <div class="footer-bottom">
     <div>
       <strong>{{ site.title }}</strong>
-      <span>Growth marketing, eCommerce, SEO, CRO i analitika.</span>
+      <small>© __PEREMIN_COPYRIGHT_YEAR__ Goran Peremin</small>
     </div>
-    <nav aria-label="Footer links">
+    <nav aria-label="Poveznice u podnožju">
       {{#site.socialLinks}}<a href="{{ url }}"{{#rel}} rel="{{ rel }}"{{/rel}}>{{ label }}</a>{{/site.socialLinks}}
       {{#site.feedPath}}<a href="{{ site.feedPath }}">RSS</a>{{/site.feedPath}}
       <a href="/lab/hypeometar/">Hypeometar</a>
+      <a href="/llms.txt">llms.txt</a>
       <a href="/sitemap.xml">Sitemap</a>
     </nav>
+    </div>
   </footer>
+  <script src="/assets/footer-ai.js?v=20261231" defer></script>
 
   {{#page.assets.javascript}}<script>{{{ page.assets.javascript }}}</script>{{/page.assets.javascript}}
   <script>

@@ -27,7 +27,7 @@ Ta razlika zove se inkrementalni učinak ili uplift. Nije nova naljepnica za con
 
 Za ovakav problem trebaju nam tretirana i kontrolna skupina. Bez kontrole imamo prodaju nakon kampanje, ali nemamo vjerodostojan odgovor što bi se dogodilo bez kampanje.
 
-[Criteo Uplift Prediction Dataset](https://ailab.criteo.com/criteo-uplift-prediction-dataset/) nastao je spajanjem više randomiziranih testova inkrementalnosti oglašavanja. Ispravljena, nepristrana verzija sadrži 13.979.592 retka, prosječnu stopu posjeta od 4,6992%, prosječnu stopu konverzije od 0,292% i oko 85% tretiranih korisnika.
+[Criteo Uplift Prediction Dataset](https://huggingface.co/datasets/criteo/criteo-uplift/blob/main/criteo-research-uplift-v2.1.csv.gz) nastao je spajanjem više randomiziranih testova inkrementalnosti oglašavanja. Ispravljena, nepristrana verzija sadrži 13.979.592 retka, prosječnu stopu posjeta od 4,6992%, prosječnu stopu konverzije od 0,292% i oko 85% tretiranih korisnika.
 
 Objavljena shema navodi anonimizirane značajke `f0` do `f11` te četiri stupca koja su ovdje bitna:
 
@@ -118,5 +118,5 @@ Popust nije konverzija. Popust je trošak kojim pokušavamo kupiti inkrementalno
 
 ## Izvori i provjera
 
-- [Criteo AI Lab — Uplift Prediction Dataset](https://ailab.criteo.com/criteo-uplift-prediction-dataset/)
+- [Criteo AI Lab — Uplift Prediction Dataset](https://huggingface.co/datasets/criteo/criteo-uplift/blob/main/criteo-research-uplift-v2.1.csv.gz)
 - [Diemert i sur. — A Large Scale Benchmark for Uplift Modeling](https://arxiv.org/abs/2111.10106)
