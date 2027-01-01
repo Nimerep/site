@@ -533,6 +533,11 @@ def process(content: Path, dist: Path) -> None:
             html_path = dist / slug / "index.html"
             if not html_path.is_file():
                 raise FileNotFoundError(f"Missing generated article {html_path}")
+            if slug == "koliko-kosta-webshop-narudzba" and '/assets/order-cost.js' not in html_path.read_text(encoding='utf-8'):
+                html = html_path.read_text(encoding="utf-8")
+                html = html.replace('</head>', '<link rel="stylesheet" href="/assets/order-cost.css"></head>', 1)
+                html = html.replace('</body>', '<script src="/assets/order-cost.js" defer></script></body>', 1)
+                html_path.write_text(html, encoding="utf-8")
             add_blog_schema(html_path, data)
             if links:
                 add_article_navigation(html_path, data, [dict(links[target], slug=target) for target in links[slug]['related']])

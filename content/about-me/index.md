@@ -17,4 +17,6 @@ Povezujem SEO, plaćene kampanje, sadržaj i korisničko iskustvo s analitikom. 
 
 U tvrtki obavljam i funkciju službenika za zaštitu podataka (DPO-a). Vodim praktičnu primjenu GDPR-a, što traži razumijevanje poslovnih procesa i sustava u kojima se osobni podaci obrađuju.
 
+Prije sam u slobodno vrijeme slikao digitalno.
+
 > Dobra ideja privuče pozornost. Mene zanima i što se dogodi nakon klika.

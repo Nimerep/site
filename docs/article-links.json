@@ -1,4 +1,14 @@
 {
+  "koliko-kosta-webshop-narudzba": {
+    "question": "Koliko te zapravo košta jedna webshop narudžba?",
+    "summary": "Izračunaj trošak jedne poslane narudžbe od obrade do povrata.",
+    "related": [
+      "kako-pokrenuti-web-shop-u-hrvatskoj",
+      "koliko-je-los-search-skup-seo-ux-i-konverzija",
+      "popust-nije-konverzija-uplift-marza-i-cro",
+      "eu-ecommerce-launch-planner"
+    ]
+  },
   "7-najefikasnijih-proof-elemenata-za-povecanje-povjerenja-u-web-shopu": {
     "question": "Želiš znati kako povećati povjerenje kupaca u web shop?",
     "summary": "Goran Peremin opisuje sedam elemenata koji smanjuju sumnju kupca prije kupnje.",
