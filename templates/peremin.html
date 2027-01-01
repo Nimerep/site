@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#0a1013">
   {{#site.feedPath}}<link rel="alternate" type="application/rss+xml" href="{{ site.feedPath }}">{{/site.feedPath}}
   {{#site.stylesheetPath}}<link rel="stylesheet" href="{{ site.stylesheetPath }}">{{/site.stylesheetPath}}
-  <link rel="stylesheet" href="/assets/peremin.css?v=20261231-5">
+  <link rel="stylesheet" href="/assets/peremin.css?v=20261231-6">
   <script type="application/ld+json" data-peremin-schema="site">
   {
     "@context": "https://schema.org",
@@ -199,18 +199,25 @@
     </aside>
   </section>
           </div>
-          <script src="/assets/portfolio-home.js?v=20261231-2" defer></script>
+          <script src="/assets/hero-matrix.js?v=20261231" defer></script>
+          <script src="/assets/portfolio-home.js?v=20261231-3" defer></script>
         {{/page.latest}}
         {{^page.latest}}
         {{#page.heroImage}}
-          <div class="home-hero">
-            <div class="home-copy">
-              {{{ page.contents.htmlHead }}}
-            </div>
-            <figure class="home-media">
-              {{{ heroHTML }}}
-            </figure>
+          <div class="portfolio-home profile-hero">
+            <section class="hero" aria-labelledby="profil-naslov">
+              <canvas class="matrix" aria-hidden="true"></canvas>
+              <div class="wrap hero-grid">
+                <div class="profile-hero-copy">
+                  {{{ page.contents.htmlHead }}}
+                </div>
+                <figure class="portrait-frame">
+                  {{{ heroHTML }}}
+                </figure>
+              </div>
+            </section>
           </div>
+          <script src="/assets/hero-matrix.js?v=20261231" defer></script>
         {{/page.heroImage}}
         {{^page.heroImage}}
           <div class="page-prose">
@@ -229,6 +236,7 @@
         {{^page.postList}}
           <nav class="about-jump" aria-label="Na ovoj stranici">
             <a href="#about-work-title">Način rada</a>
+            <a href="#izradeni-alati">Alati</a>
             <a href="#award-title">Priznanja</a>
             <a href="#certifications">Certifikati</a>
             <a href="#instagram-art-title">Ilustracije</a>
@@ -260,6 +268,8 @@
               <div><span>04</span><strong>Analitika i atribucija</strong><p>Povezujem CAC, CLTV, ROI i maržu kako bih procijenio doprinos kanala i usmjerio ulaganja.</p></div>
             </div>
           </section>
+
+          <!-- peremin-created-tools -->
 
           <section class="about-proof" aria-labelledby="dpo-title">
             <div>
@@ -380,6 +390,8 @@
         {{/page.latest}}
 
         {{#page.latest}}
+          <!-- peremin-created-tools -->
+
           <section class="latest-section" aria-labelledby="radovi">
             <h2 id="radovi">Istaknuti članci</h2>
             <p>Za početak izdvojio sam vodiče i analize koji najbolje pokazuju kako pristupam eCommerceu i marketingu.</p>
@@ -448,7 +460,6 @@
               <a href="/gdpr-checklista-za-e-commerce-bez-gluposti-samo-ono-sto-ti-zapravo-treba/"><span>07</span>GDPR za web trgovine</a>
               <a href="/zasto-brendovi-rastu-i-zasto-vas-mozda-stagnira/"><span>08</span>Strategija i rast brenda</a>
             </div>
-            <p class="lab-callout"><strong>Koliko se o marketinškom trendu govori, a koliko ga se istražuje?</strong> <a href="/lab/hypeometar/">Otvori Marketing Hypeometar &rarr;</a></p>
           </section>
 
         {{/page.latest}}

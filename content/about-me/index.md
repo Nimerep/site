@@ -9,7 +9,7 @@ date: 2025-05-20
 tags: growth marketing, ecommerce, seo, cro, marketing analytics, gdpr, dpo, zaštita podataka, cyber security, python, data science
 ---
 
-# Goran Peremin — growth marketing i eCommerce stručnjak
+# Goran Peremin
 
 Više od deset godina radim u digitalnom marketingu, s fokusom na rast web trgovina. Zanima me što dovodi kupce, što ih uvjeri da kupe i koliko ta prodaja stvarno vrijedi za poslovanje.
 

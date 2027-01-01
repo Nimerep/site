@@ -377,6 +377,17 @@ def add_credential_schema(person: dict, credentials: list[dict]) -> None:
 def add_author_profile(html_path: Path, articles: dict[str, dict[str, str]],
                        credentials: list[dict], data: dict[str, str]) -> None:
     html = html_path.read_text(encoding="utf-8")
+    if 'class="profile-hero-copy"' in html and 'id="profil-naslov"' not in html:
+        html, headings = re.subn(
+            r'<h1(?:\s[^>]*)?>Goran Peremin</h1>',
+            '<h1 id="profil-naslov">Goran <span>Peremin</span></h1>'
+            '<p class="role">eCommerce, growth marketing i GDPR</p>',
+            html, count=1,
+        )
+        if headings != 1:
+            raise ValueError(f"Missing profile hero heading in {html_path}")
+        html = html.replace('<a href="/about-me/">O Goranu</a>',
+                            '<a href="/about-me/" aria-current="page">O Goranu</a>', 1)
     marker = 'data-peremin-schema="profile"'
     html = re.sub(r'\s*<script type="application/ld\+json" ' + marker + r'>.*?</script>', '', html, flags=re.DOTALL)
     profile_url = f"{BASE_URL}about-me/"
@@ -559,6 +570,13 @@ def process(content: Path, dist: Path) -> None:
     write_redirect(dist, "authors/goran-peremin/page/2", absolute_url("about-me/"))
     write_redirect(dist, "who-is-goran-peremin", absolute_url("about-me/"))
     hide_background_articles(dist, background_urls)
+    tools_section = Path(__file__).resolve().parents[1] / "templates/created-tools.html"
+    for page in (dist / "index.html", dist / "about-me/index.html"):
+        if page.is_file():
+            html = page.read_text(encoding="utf-8")
+            if '<!-- peremin-created-tools -->' in html:
+                html = html.replace('<!-- peremin-created-tools -->', tools_section.read_text(encoding="utf-8").rstrip(), 1)
+                page.write_text(html, encoding="utf-8")
     add_site_footer(dist)
 
     sitemap = (dist / "sitemap.xml").read_text(encoding="utf-8")

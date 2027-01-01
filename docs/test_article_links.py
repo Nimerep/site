@@ -21,6 +21,10 @@ with TemporaryDirectory() as folder:
         '<main class="site-main"><section class="page-shell"><div class="page-prose"><h1>Alati</h1></div><section><h2>About</h2></section><div class="page-prose"></div></section></main></body></html>',
         encoding='utf-8',
     )
+    profile_page = dist/'about-me/index.html'
+    profile_page.write_text(profile_page.read_text(encoding='utf-8').replace(
+        '<h1>Title</h1>', '<div class="profile-hero-copy"><h1>Goran Peremin</h1></div><!-- peremin-created-tools -->'
+    ), encoding='utf-8')
     copytree(root/'content/lab', dist/'lab')
     # Widget integrations have their own tests; these fixtures exercise the shared SEO output.
     import postprocess_seo
@@ -64,6 +68,8 @@ with TemporaryDirectory() as folder:
             assert f'href="/{slug}/"' not in outside_body
     about=(dist/'about-me/index.html').read_text(encoding='utf-8')
     profile=json.loads(re.search(r'data-peremin-schema="profile">\s*(.*?)</script>',about,re.S)[1])
+    assert '<h1 id="profil-naslov">Goran <span>Peremin</span></h1>' in about
+    assert about.count('Alati koje sam napravio') == 1 and 'href="/alati/"' in about
     assert profile['@type']=='ProfilePage'
     assert profile['mainEntity']['@id']=='https://www.peremin.com/about-me/#person'
     assert profile['mainEntity']['mainEntityOfPage']=={'@id':profile['@id']}
